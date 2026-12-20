@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Panel — Akshar Studio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/components.css">
+  <link rel="stylesheet" href="/styles/layout-upgrade.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/">
+        <img class="brand__logo" src="/assets/logo.svg" alt="" width="28" height="28">
+        <span>Akshar Studio — Admin</span>
+      </a>
+      <div class="topbar__actions">
+        <a class="btn btn--secondary btn--sm" href="/">← View Website</a>
+        <button type="button" id="admin-logout-btn" class="btn btn--sm" style="border:1px solid var(--rule)" hidden>Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <!-- PIN Lock Screen -->
+    <section id="admin-login-card" class="card" style="max-width:420px;margin:40px auto">
+      <span class="stamp" style="margin-bottom:12px">Admin Access</span>
+      <h2>Enter Admin PIN</h2>
+      <p class="field__hint" style="margin-bottom:16px">Local browser-side studio tool. Changes apply in this browser until you export <code>config.js</code>.</p>
+      <form id="admin-login-form">
+        <div class="field">
+          <label class="field__label" for="admin-pin-input">PIN</label>
+          <input id="admin-pin-input" class="input" type="password" inputmode="numeric" maxlength="12" required autofocus>
+          <div id="admin-pin-err" class="field__error" hidden>⚠ Incorrect PIN.</div>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Unlock Dashboard</button>
+      </form>
+    </section>
+
+    <!-- Main Dashboard -->
+    <section id="admin-dashboard" hidden>
+      <div class="wb-shell">
+        <div class="wb-tabs" role="tablist" style="grid-template-columns:repeat(4,1fr)">
+          <button type="button" class="wb-tab is-active" data-admin-tab="analytics">1. Visits & Analytics</button>
+          <button type="button" class="wb-tab" data-admin-tab="pricing">2. Pricing Editor</button>
+          <button type="button" class="wb-tab" data-admin-tab="samples">3. Samples Manager</button>
+          <button type="button" class="wb-tab" data-admin-tab="orders">4. Orders & Brand</button>
+        </div>
+
+        <!-- TAB 1: Analytics -->
+        <div class="wb-panel" data-admin-panel="analytics">
+          <div id="kpi-grid" class="admin-kpi-grid"></div>
+          <h3 style="margin-bottom:8px">Visits — Last 7 Days</h3>
+          <div id="visits-chart" class="bar-chart"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <h3 style="margin:0">Recent Activity Log</h3>
+            <div style="display:flex;gap:8px">
+              <button type="button" id="export-visits-csv" class="btn btn--secondary btn--sm">Export CSV</button>
+              <button type="button" id="clear-visits-btn" class="btn btn--sm" style="border:1px solid var(--stamp);color:var(--stamp)">Clear Log</button>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Time</th><th>Event</th><th>Details</th><th>Lang</th><th>Screen</th></tr>
+              </thead>
+              <tbody id="visits-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: Pricing Editor -->
+        <div class="wb-panel" data-admin-panel="pricing" hidden>
+          <p class="field__hint" style="margin-top:0;margin-bottom:16px">
+            Edit any rate below and click <strong>Save Live Rates</strong>. Changes take effect immediately on the website calculator and order form.
+          </p>
+          <form id="admin-rates-form">
+            <div class="form-grid form-grid--2">
+              <div class="field"><label class="field__label">Minimum Order (₹)</label><input name="minimumOrder" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">Notes Clean (₹ / page)</label><input name="notesClean" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">Notes Heavy Maths/Diagrams (₹ / page)</label><input name="notesHeavy" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">Urgent Notes Fee (+₹ / page)</label><input name="urgentNotes" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">MCQ Bundle ≤100 Qs (₹)</label><input name="mcq100" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">MCQ Bundle ≤150 Qs (₹)</label><input name="mcq150" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">MCQ Bundle ≤200 Qs (₹)</label><input name="mcq200" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">MCQ Overflow >200 (₹ / Q)</label><input name="mcqOverflow" class="input" type="number" step="0.5" required></div>
+              <div class="field"><label class="field__label">Test Paper (₹ / page)</label><input name="testPerPage" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">Urgent MCQ / Test Flat Fee (₹)</label><input name="urgentFlat" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">Monthly Partner 40p / 60p / 80p (₹)</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+                  <input name="ret40" class="input" type="number" placeholder="40p" required>
+                  <input name="ret60" class="input" type="number" placeholder="60p" required>
+                  <input name="ret80" class="input" type="number" placeholder="80p" required>
+                </div>
+              </div>
+              <div class="field"><label class="field__label">Monthly Extra Page (>80p, ₹ / page)</label><input name="retExtra" class="input" type="number" required></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px">
+              <button type="submit" class="btn btn--primary">Save Live Rates</button>
+              <button type="button" id="reset-rates-btn" class="btn btn--secondary">Reset to Default</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 3: Samples Manager -->
+        <div class="wb-panel" data-admin-panel="samples" hidden>
+          <h3>Current Samples on Website</h3>
+          <div id="admin-samples-list" class="gallery-grid--compact" style="margin-bottom:28px"></div>
+
+          <h3>Add New Sample</h3>
+          <form id="admin-add-sample-form" class="card" style="background:var(--paper)">
+            <div class="form-grid form-grid--2">
+              <div class="field"><label class="field__label">Title (Hindi)</label><input name="titleHi" class="input" required placeholder="जैसे: कक्षा 12 रसायन नोट्स"></div>
+              <div class="field"><label class="field__label">Title (English)</label><input name="titleEn" class="input" required placeholder="e.g. Class 12 Chemistry Notes"></div>
+              <div class="field"><label class="field__label">Description (Hindi)</label><input name="descHi" class="input" required></div>
+              <div class="field"><label class="field__label">Description (English)</label><input name="descEn" class="input" required></div>
+              <div class="field"><label class="field__label">Before Image (Upload from PC)</label><input name="beforeFile" type="file" accept="image/*" class="input" required></div>
+              <div class="field"><label class="field__label">After Image (Upload from PC)</label><input name="afterFile" type="file" accept="image/*" class="input" required></div>
+            </div>
+            <div class="field">
+              <label class="field__label">Language Tag</label>
+              <select name="tag" class="select" style="max-width:240px">
+                <option value="hi">Hindi</option>
+                <option value="en">English</option>
+                <option value="bilingual">Bilingual</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn--primary">Add Sample to Website</button>
+          </form>
+        </div>
+
+        <!-- TAB 4: Orders & Brand Settings -->
+        <div class="wb-panel" data-admin-panel="orders" hidden>
+          <h3>Recent Orders (Local + Synced)</h3>
+          <p class="field__hint" style="margin-top:0">Change order status or paste a preview URL — customers can immediately check it in the website's <strong>Track Order</strong> tab.</p>
+          <div class="admin-table-wrap" style="margin-bottom:28px">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Code</th><th>Customer</th><th>Job</th><th>Amount (₹)</th><th>Status</th><th>Preview URL</th><th>Save</th></tr>
+              </thead>
+              <tbody id="admin-orders-tbody"></tbody>
+            </table>
+          </div>
+
+          <h3>Brand, Contact & Admin Settings</h3>
+          <form id="admin-brand-form" class="card" style="background:var(--paper)">
+            <div class="form-grid form-grid--2">
+              <div class="field"><label class="field__label">Brand Name (English)</label><input name="nameEn" class="input" required></div>
+              <div class="field"><label class="field__label">Brand Name (Hindi)</label><input name="nameHi" class="input" required></div>
+              <div class="field"><label class="field__label">WhatsApp Number (91XXXXXXXXXX)</label><input name="whatsappNumber" class="input" required></div>
+              <div class="field"><label class="field__label">UPI ID</label><input name="upiId" class="input" required></div>
+              <div class="field"><label class="field__label">Apps Script Orders Endpoint URL</label><input name="ordersEndpoint" class="input" placeholder="Paste deployed Web App URL"></div>
+              <div class="field"><label class="field__label">Admin PIN</label><input name="adminPin" class="input" type="password" autocomplete="new-password" required></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px">
+              <button type="submit" class="btn btn--primary">Save Brand Settings</button>
+              <button type="button" id="download-config-btn" class="btn btn--secondary">Download Updated config.js</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

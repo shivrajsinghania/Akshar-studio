@@ -1,0 +1,19 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Vercel local metadata
+.vercel/
+
+# Node artifacts (if any)
+node_modules/

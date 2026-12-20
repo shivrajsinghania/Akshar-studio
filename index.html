@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>अक्षर स्टूडियो — कोचिंग संस्थानों के लिए साफ़, ब्रांडेड PDF</title>
+  <meta name="description" content="हाथ से लिखे नोट्स, स्कैन की हुई किताबें या कच्ची प्रश्न-सूची से 24 घंटे में आपके कोचिंग के नाम से प्रिंट-रेडी PDF। पहले प्रीव्यू देखिए, फिर पेमेंट।">
+  <meta name="theme-color" content="#FBF7EE">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/components.css">
+  <link rel="stylesheet" href="/styles/layout-upgrade.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skipToContent">मुख्य सामग्री पर जाएँ</a>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="#top">
+        <img class="brand__logo" src="/assets/logo.svg" alt="" width="28" height="28">
+        <span data-brand-name>अक्षर स्टूडियो</span>
+      </a>
+
+      <nav class="topbar__nav" aria-label="Primary navigation">
+        <a class="topbar__link" href="#samples" data-i18n="navSamples">सैंपल</a>
+        <a class="topbar__link" href="#workbench" data-jump-tab="pricing" data-i18n="navWorkbench">रेट और ऑर्डर</a>
+        <a class="topbar__link" href="#workbench" data-jump-tab="status" data-i18n="navStatus">स्टेटस</a>
+        <a class="topbar__link" href="#faq" data-i18n="navFaq">सवाल-जवाब</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <a class="topbar__link" href="/admin.html" data-i18n="navAdmin">एडमिन</a>
+        <div class="segmented" role="group" data-i18n-aria="langToggleLabel" aria-label="भाषा बदलें">
+          <button type="button" class="segmented__btn" data-lang-btn="hi" aria-pressed="true">हिं</button>
+          <button type="button" class="segmented__btn" data-lang-btn="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section id="top" class="section hero">
+      <div class="container hero__grid">
+        <div>
+          <div class="hero__eyebrow">
+            <span class="stamp" data-i18n="heroEyebrow">पहले प्रीव्यू देखिए, फिर पेमेंट</span>
+          </div>
+          <h1>
+            <span data-i18n="heroTitleBefore">आपके नोट्स, आपके कोचिंग के नाम से — </span>
+            <span class="mark-highlight" data-i18n="heroTitleHighlight">साफ़, छोटे और प्रिंट-रेडी PDF</span>
+          </h1>
+          <p class="hero__sub" data-i18n="heroSub">
+            हाथ से लिखे नोट्स, स्कैन की हुई किताबें या कच्ची प्रश्न-सूची भेजिए। 24 घंटे में आपके लोगो, हेडर और फोन नंबर वाला PDF तैयार। पेज कम, फोटोकॉपी का खर्च कम।
+          </p>
+          <div class="hero__cta">
+            <a class="btn btn--primary" href="#workbench" data-jump-tab="order" data-i18n="heroCtaPrimary">मुफ़्त प्रीव्यू मँगवाइए</a>
+            <a class="btn btn--whatsapp" data-wa-link href="#workbench" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.78 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.91 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.65-.07.17-.2.74-.87.94-1.17.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4z"/>
+              </svg>
+              <span data-i18n="heroCtaSecondary">WhatsApp पर बात करें</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__visual" aria-label="Before and after preview">
+          <div id="hero-before-sheet" class="hero-sheet hero-sheet--before"></div>
+          <svg class="hero__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div id="hero-after-sheet" class="hero-sheet hero-sheet--after"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section id="trust" class="trust" aria-label="Key promises">
+      <div class="container">
+        <ul class="trust__list">
+          <li class="trust__item">
+            <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-i18n="trust1">पसंद आए तभी पेमेंट</span>
+          </li>
+          <li class="trust__item">
+            <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="trust2">24 घंटे में डिलीवरी (12 घंटे अर्जेंट)</span>
+          </li>
+          <li class="trust__item">
+            <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4L16.5 3.5z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-i18n="trust3">हर पेज इंसान से प्रूफ़रीड</span>
+          </li>
+          <li class="trust__item">
+            <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-i18n="trust4">कोई छात्र डेटा नहीं चाहिए</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 1: Side-by-Side Showcase (Slider + Compact Template Grid) -->
+    <section id="samples" class="section">
+      <div class="container">
+        <h2 data-i18n="showcaseTitle">सैंपल और टेम्पलेट स्टाइल</h2>
+        <p class="section__sub" data-i18n="showcaseSub">बाईं तरफ़ स्लाइडर खिसकाकर पहले और बाद का अंतर देखें, दाईं तरफ़ से अपना पसंदीदा स्टाइल चुनें।</p>
+
+        <div class="showcase-grid">
+          <div>
+            <div id="sample-tabs" class="sample-tabs" role="tablist"></div>
+            <div class="ba-wrap">
+              <div id="ba-stage" class="ba-stage"></div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom:12px" data-i18n="templatesHeading">टेम्पलेट चुनें (ज़ूम के लिए इमेज पर क्लिक करें)</h3>
+            <div id="template-grid" class="gallery-grid--compact"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Unified 3-Tab Studio Workbench (Pricing | 2-Step Order | Track) -->
+    <section id="workbench" class="section section--alt">
+      <div class="container">
+        <h2 data-i18n="workbenchTitle">रेट जानें, ऑर्डर करें या स्टेटस देखें</h2>
+        <p class="section__sub" data-i18n="workbenchSub">नीचे टैब चुनें — बिना लंबा स्क्रॉल किए सब कुछ एक ही जगह।</p>
+
+        <div class="wb-shell">
+          <div class="wb-tabs" role="tablist">
+            <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-wb-tab="pricing" data-i18n="tabPricing">1. रेट कैलकुलेटर</button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb-tab="order" data-i18n="tabOrder">2. ऑर्डर भेजें</button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb-tab="status" data-i18n="tabStatus">3. ऑर्डर स्टेटस / प्रीव्यू</button>
+          </div>
+
+          <!-- TAB 1: Price Calculator -->
+          <div class="wb-panel" data-wb-panel="pricing">
+            <div class="calc-layout">
+              <form id="calc-form" novalidate>
+                <fieldset class="field" style="border:0;padding:0;margin-inline:0">
+                  <legend class="field__label" data-i18n="serviceLabel">सेवा चुनिए</legend>
+                  <div class="radio-grid">
+                    <label class="radio-card">
+                      <input type="radio" name="calc-service" value="notes" checked>
+                      <span>
+                        <span class="radio-card__title" data-i18n="serviceNotes">नोट्स → PDF</span>
+                        <span class="radio-card__meta" data-i18n="serviceNotesMeta">कम पेज, साफ़ लेआउट</span>
+                      </span>
+                    </label>
+                    <label class="radio-card">
+                      <input type="radio" name="calc-service" value="mcq">
+                      <span>
+                        <span class="radio-card__title" data-i18n="serviceMcq">MCQ पैक</span>
+                        <span class="radio-card__meta" data-i18n="serviceMcqMeta">बंडल रेट उपलब्ध</span>
+                      </span>
+                    </label>
+                    <label class="radio-card">
+                      <input type="radio" name="calc-service" value="test">
+                      <span>
+                        <span class="radio-card__title" data-i18n="serviceTest">टेस्ट पेपर + उत्तर-कुंजी</span>
+                        <span class="radio-card__meta" data-i18n="serviceTestMeta">बोर्ड पैटर्न फ़ॉर्मेट</span>
+                      </span>
+                    </label>
+                    <label class="radio-card">
+                      <input type="radio" name="calc-service" value="retainer">
+                      <span>
+                        <span class="radio-card__title" data-i18n="serviceRetainer">मासिक पार्टनर</span>
+                        <span class="radio-card__meta" data-i18n="serviceRetainerMeta">40–80 पेज/माह प्राथमिकता</span>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="form-grid form-grid--2">
+                  <div class="field">
+                    <label class="field__label" for="calc-qty" id="calc-qty-label" data-i18n="qtyPagesLabel">पेजों की संख्या</label>
+                    <input id="calc-qty" class="input" type="number" inputmode="numeric" min="1" step="1" value="10">
+                  </div>
+
+                  <fieldset class="field" style="border:0;padding:0;margin-inline:0">
+                    <legend class="field__label" data-i18n="deliveryLabel">डिलीवरी समय</legend>
+                    <div class="radio-grid">
+                      <label class="radio-card" style="padding:10px">
+                        <input type="radio" name="calc-speed" value="standard" checked>
+                        <span class="radio-card__title" data-i18n="deliveryStandard">24 घंटे के अंदर (मुफ़्त)</span>
+                      </label>
+                      <label class="radio-card" style="padding:10px">
+                        <input type="radio" name="calc-speed" value="urgent">
+                        <span class="radio-card__title" data-i18n="deliveryUrgent">12 घंटे के अंदर (+)</span>
+                      </label>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <fieldset id="calc-complexity-group" class="field" style="border:0;padding:0;margin-inline:0">
+                  <legend class="field__label" data-i18n="complexityLabel">सामग्री कैसी है?</legend>
+                  <div class="radio-grid">
+                    <label class="radio-card">
+                      <input type="radio" name="calc-complexity" value="clean" checked>
+                      <span class="radio-card__title" data-i18n="complexityClean">साफ़ टेक्स्ट</span>
+                    </label>
+                    <label class="radio-card">
+                      <input type="radio" name="calc-complexity" value="heavy">
+                      <span class="radio-card__title" data-i18n="complexityHeavy">गणित / डायग्राम / गंदी लिखावट</span>
+                    </label>
+                    <label class="radio-card">
+                      <input type="radio" name="calc-complexity" value="unsure">
+                      <span class="radio-card__title" data-i18n="complexityUnsure">पता नहीं</span>
+                    </label>
+                  </div>
+                </fieldset>
+              </form>
+
+              <aside class="calc-result" aria-live="polite">
+                <div class="field__label" data-i18n="calcTotalLabel">अनुमानित कुल</div>
+                <div id="calc-result-body"></div>
+                <button type="button" id="calc-apply-btn" class="btn btn--primary btn--block" data-i18n="calcUseEstimate">
+                  इस अंदाज़े के साथ ऑर्डर करें
+                </button>
+                <p class="calc-disclaimer" data-i18n="calcDisclaimer">
+                  यह अंदाज़ा है। सामग्री देखने के बाद WhatsApp पर फ़ाइनल रेट पक्का होगा।
+                </p>
+              </aside>
+            </div>
+          </div>
+
+          <!-- TAB 2: 2-Step Order Form (Mandatory Name & Number First) -->
+          <div class="wb-panel" data-wb-panel="order" hidden>
+            <div id="order-success-card" hidden></div>
+
+            <form id="order-form" novalidate>
+              <div class="honeypot" aria-hidden="true">
+                <label for="ord-website">Website</label>
+                <input id="ord-website" name="website" type="text" tabindex="-1" autocomplete="off">
+              </div>
+
+              <!-- STEP 1: Mandatory Name & WhatsApp Number Gate -->
+              <div id="order-step-1">
+                <div class="step-banner">
+                  <span class="step-banner__title" data-i18n="orderStep1Badge">चरण 1 / 2 — आपकी जानकारी (अनिवार्य)</span>
+                  <span class="field__hint" style="margin:0" data-i18n="orderReassure">लॉगिन या पासवर्ड नहीं चाहिए।</span>
+                </div>
+                <p class="field__hint" style="margin-top:0;margin-bottom:16px" data-i18n="orderStep1Hint">
+                  ऑर्डर शुरू करने के लिए आपका नाम और WhatsApp नंबर ज़रूरी है।
+                </p>
+
+                <div class="form-grid form-grid--2">
+                  <div class="field">
+                    <label class="field__label" for="ord-director">
+                      <span data-i18n="fieldDirector">आपका नाम</span> <span class="field__req">*</span>
+                    </label>
+                    <input id="ord-director" name="director" class="input" type="text" maxlength="60" required data-i18n-placeholder="fieldDirectorPh">
+                    <div id="err-director" class="field__error" role="alert" hidden></div>
+                  </div>
+
+                  <div class="field">
+                    <label class="field__label" for="ord-phone">
+                      <span data-i18n="fieldPhone">WhatsApp नंबर</span> <span class="field__req">*</span>
+                    </label>
+                    <input id="ord-phone" name="phone" class="input" type="tel" inputmode="numeric" autocomplete="tel" required data-i18n-placeholder="fieldPhonePh">
+                    <div id="err-phone" class="field__error" role="alert" hidden></div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="ord-coaching">
+                    <span data-i18n="fieldCoaching">कोचिंग का नाम</span> <span class="field__req">*</span>
+                  </label>
+                  <input id="ord-coaching" name="coaching" class="input" type="text" maxlength="80" required data-i18n-placeholder="fieldCoachingPh">
+                  <div id="err-coaching" class="field__error" role="alert" hidden></div>
+                </div>
+
+                <button type="button" id="ord-continue-btn" class="btn btn--primary" data-i18n="orderContinueBtn">
+                  आगे बढ़ें (डॉक्यूमेंट विवरण) →
+                </button>
+              </div>
+
+              <!-- STEP 2: Document & Service Details -->
+              <div id="order-step-2" hidden>
+                <div class="step-banner">
+                  <span class="step-banner__title" data-i18n="orderStep2Badge">चरण 2 / 2 — डॉक्यूमेंट का विवरण</span>
+                  <button type="button" id="ord-back-btn" class="btn btn--secondary btn--sm" data-i18n="orderBackBtn">← वापस जाएँ</button>
+                </div>
+
+                <div class="form-grid form-grid--2">
+                  <div class="field">
+                    <label class="field__label" for="ord-board" data-i18n="fieldBoard">बोर्ड</label>
+                    <select id="ord-board" name="board" class="select">
+                      <option value="Bihar Board" data-i18n="boardBihar">Bihar Board</option>
+                      <option value="CBSE" data-i18n="boardCbse">CBSE</option>
+                      <option value="Other" data-i18n="boardOther">अन्य</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label class="field__label" for="ord-subject">
+                      <span data-i18n="fieldSubject">विषय</span> <span class="field__req">*</span>
+                    </label>
+                    <input id="ord-subject" name="subject" class="input" type="text" list="subject-datalist" maxlength="60" required data-i18n-placeholder="fieldSubjectPh">
+                    <datalist id="subject-datalist"></datalist>
+                    <div id="err-subject" class="field__error" role="alert" hidden></div>
+                  </div>
+                </div>
+
+                <div class="form-grid form-grid--2">
+                  <fieldset class="field" style="border:0;padding:0;margin-inline:0">
+                    <legend class="field__label">
+                      <span data-i18n="fieldClass">कक्षा</span> <span class="field__req">*</span>
+                    </legend>
+                    <div class="chip-group">
+                      <label class="radio-card" style="padding:8px 14px"><input type="checkbox" name="classes" value="9"><span>9</span></label>
+                      <label class="radio-card" style="padding:8px 14px"><input type="checkbox" name="classes" value="10" checked><span>10</span></label>
+                      <label class="radio-card" style="padding:8px 14px"><input type="checkbox" name="classes" value="11"><span>11</span></label>
+                      <label class="radio-card" style="padding:8px 14px"><input type="checkbox" name="classes" value="12"><span>12</span></label>
+                    </div>
+                    <div id="err-class" class="field__error" role="alert" hidden></div>
+                  </fieldset>
+
+                  <fieldset class="field" style="border:0;padding:0;margin-inline:0">
+                    <legend class="field__label" data-i18n="fieldMedium">माध्यम</legend>
+                    <div class="chip-group">
+                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="medium" value="hi" checked><span data-i18n="mediumHi">हिंदी</span></label>
+                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="medium" value="en"><span data-i18n="mediumEn">English</span></label>
+                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="medium" value="bilingual"><span data-i18n="mediumBi">Bilingual</span></label>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <fieldset class="field" style="border:0;padding:0;margin-inline:0">
+                  <legend class="field__label" data-i18n="serviceLabel">सेवा चुनिए</legend>
+                  <div class="radio-grid">
+                    <label class="radio-card"><input type="radio" name="service" value="notes" checked><span class="radio-card__title" data-i18n="serviceNotes">नोट्स → PDF</span></label>
+                    <label class="radio-card"><input type="radio" name="service" value="mcq"><span class="radio-card__title" data-i18n="serviceMcq">MCQ पैक</span></label>
+                    <label class="radio-card"><input type="radio" name="service" value="test"><span class="radio-card__title" data-i18n="serviceTest">टेस्ट पेपर + उत्तर-कुंजी</span></label>
+                    <label class="radio-card"><input type="radio" name="service" value="retainer"><span class="radio-card__title" data-i18n="serviceRetainer">मासिक पार्टनर</span></label>
+                  </div>
+                </fieldset>
+
+                <div class="form-grid form-grid--2">
+                  <div class="field">
+                    <label class="field__label" for="ord-qty">
+                      <span id="ord-qty-label" data-i18n="qtyPagesLabel">पेजों की संख्या</span> <span class="field__req">*</span>
+                    </label>
+                    <input id="ord-qty" name="qty" class="input" type="number" inputmode="numeric" min="1" step="1" value="10" required>
+                    <div id="err-qty" class="field__error" role="alert" hidden></div>
+                  </div>
+
+                  <div class="field">
+                    <label class="field__label" for="ord-template" data-i18n="fieldTemplate">टेम्पलेट</label>
+                    <select id="ord-template" name="template" class="select"></select>
+                  </div>
+                </div>
+
+                <div class="form-grid form-grid--2">
+                  <fieldset id="ord-complexity-wrap" class="field" style="border:0;padding:0;margin-inline:0">
+                    <legend class="field__label" data-i18n="complexityLabel">सामग्री कैसी है?</legend>
+                    <div class="chip-group">
+                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="complexity" value="clean"><span data-i18n="complexityClean">साफ़ टेक्स्ट</span></label>
+                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="complexity" value="heavy"><span data-i18n="complexityHeavy">गणित / डायग्राम</span></label>
+                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="complexity" value="unsure" checked><span data-i18n="complexityUnsure">पता नहीं</span></label>
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="field" style="border:0;padding:0;margin-inline:0">
+                    <legend class="field__label" data-i18n="deliveryLabel">डिलीवरी समय</legend>
+                    <div class="chip-group">
+                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="speed" value="standard" checked><span data-i18n="deliveryStandard">24 घंटे (मुफ़्त)</span></label>
+                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="speed" value="urgent"><span data-i18n="deliveryUrgent">12 घंटे (+)</span></label>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <fieldset id="ord-material-wrap" class="field" style="border:0;padding:0;margin-inline:0" hidden>
+                  <legend class="field__label" data-i18n="fieldMaterial">सामग्री कैसे भेजेंगे?</legend>
+                  <label class="radio-card"><input type="radio" name="materialMode" value="whatsapp" checked><span data-i18n="materialWhatsapp">WhatsApp पर भेजूँगा</span></label>
+                  <label class="radio-card"><input type="radio" name="materialMode" value="upload"><span data-i18n="materialUpload">फ़ाइल यहाँ अपलोड करूँगा</span></label>
+                </fieldset>
+
+                <div id="ord-file-group" class="field" hidden>
+                  <label class="field__label" for="ord-files" data-i18n="fieldFiles">फ़ाइलें चुनें</label>
+                  <input id="ord-files" name="files" class="input" type="file" accept="image/*,.pdf" multiple>
+                  <div id="err-files" class="field__error" role="alert" hidden></div>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="ord-notes" data-i18n="fieldNotes">अतिरिक्त निर्देश (वैकल्पिक)</label>
+                  <textarea id="ord-notes" name="notes" class="textarea" style="min-height:76px" maxlength="500" data-i18n-placeholder="fieldNotesPh"></textarea>
+                </div>
+
+                <div class="field">
+                  <label class="consent-row">
+                    <input type="checkbox" name="consent" required>
+                    <span data-i18n="consentText">मैं मानता/मानती हूँ कि इसमें विद्यार्थियों का निजी डेटा या गोपनीय बोर्ड पेपर नहीं है।</span>
+                  </label>
+                  <div id="err-consent" class="field__error" role="alert" hidden></div>
+                </div>
+
+                <div id="ord-network-error" class="status-box status-box--error" hidden></div>
+
+                <div class="order-summary-bar" style="position:static;margin-bottom:0">
+                  <div>
+                    <div class="field__hint" style="margin:0" data-i18n="orderSummaryEst">अनुमानित खर्च</div>
+                    <strong id="ord-summary-estimate" style="font-size:1.35rem;color:var(--stamp)">—</strong>
+                  </div>
+                  <button type="submit" id="ord-submit-btn" class="btn btn--primary" data-i18n="orderSubmit">ऑर्डर पक्का करें</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 3: Order Status & Preview Lookup -->
+          <div class="wb-panel" data-wb-panel="status" hidden>
+            <p class="section__sub" style="margin-top:0" data-i18n="statusSub">अपना ऑर्डर कोड और WhatsApp नंबर के आख़िरी 4 अंक डालें।</p>
+            <form id="status-form" class="status-form" novalidate>
+              <div class="field" style="margin-bottom:0">
+                <label class="field__label" for="status-code" data-i18n="statusCodeLabel">ऑर्डर कोड</label>
+                <input id="status-code" class="input" type="text" autocomplete="off" data-i18n-placeholder="statusCodePh">
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label class="field__label" for="status-phone4" data-i18n="statusPhone4Label">फोन के आख़िरी 4 अंक</label>
+                <input id="status-phone4" class="input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-i18n-placeholder="statusPhone4Ph">
+              </div>
+              <button type="submit" id="status-check-btn" class="btn btn--primary" data-i18n="statusCheckBtn">देखें</button>
+            </form>
+            <div id="status-result" class="status-box" aria-live="polite" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Compact 4-Step Process & 2-Column FAQ -->
+    <section id="faq" class="section">
+      <div class="container">
+        <h2 data-i18n="howTitle">4 आसान चरणों में काम</h2>
+        <ol class="steps" style="margin-bottom:40px">
+          <li class="card step">
+            <div class="step__head"><span class="step__num">01</span></div>
+            <h3 style="margin:0" data-i18n="step1Title">भेजिए</h3>
+            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step1Desc">नाम-नंबर भरें और WhatsApp पर नोट्स की फोटो/PDF भेजें।</p>
+          </li>
+          <li class="card step">
+            <div class="step__head"><span class="step__num">02</span></div>
+            <h3 style="margin:0" data-i18n="step2Title">हम बनाएँगे</h3>
+            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step2Desc">AI से टेक्स्ट निकालकर हर पेज हाथ से जाँचते हैं: हिंदी, फ़ॉर्मूला, डायग्राम।</p>
+          </li>
+          <li class="card step">
+            <div class="step__head"><span class="step__num">03</span></div>
+            <h3 style="margin:0" data-i18n="step3Title">प्रीव्यू देखिए</h3>
+            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step3Desc">पहले 1–2 पेज वॉटरमार्क के साथ मिलते हैं। 1–2 सुधार मुफ़्त।</p>
+          </li>
+          <li class="card step">
+            <div class="step__head"><span class="step__num">04</span></div>
+            <h3 style="margin:0" data-i18n="step4Title">पसंद आए तो पेमेंट</h3>
+            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step4Desc">UPI से पेमेंट करिए, फ़ौरन पूरा प्रिंट-रेडी PDF मिल जाएगा।</p>
+          </li>
+        </ol>
+
+        <h2 data-i18n="faqTitle">अक्सर पूछे जाने वाले सवाल</h2>
+        <div id="faq-list" class="faq-list--grid"></div>
+      </div>
+    </section>
+
+    <!-- Exclusion Strip -->
+    <div class="exclusion-strip">
+      <div class="container" data-i18n="exclusionText">
+        हम नहीं करते: उत्तर-पुस्तिकाओं की जाँच · विद्यार्थियों का निजी डेटा/मार्क्स लिस्ट · गोपनीय या लाइव बोर्ड पेपर
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <strong data-brand-name>अक्षर स्टूडियो</strong>
+        <div class="footer__links" style="margin-top:8px">
+          <button type="button" id="footer-upi-btn" class="footer__link-btn"></button>
+          <a id="footer-email-link" class="footer__link-btn" hidden></a>
+        </div>
+      </div>
+      <div class="footer__links">
+        <a class="footer__link-btn" href="#faq" data-i18n="footerFaq">सवाल-जवाब</a>
+        <a class="footer__link-btn" href="#workbench" data-jump-tab="status" data-i18n="footerStatus">ऑर्डर स्टेटस</a>
+        <button type="button" class="footer__link-btn" data-open-modal="privacy-modal" data-i18n="footerPrivacy">गोपनीयता नीति</button>
+        <button type="button" class="footer__link-btn" data-open-modal="refund-modal" data-i18n="footerRefund">सुधार और रिफ़ंड नीति</button>
+        <a class="footer__link-btn" href="/admin.html" data-i18n="footerAdmin">एडमिन पैनल</a>
+        <a class="btn btn--whatsapp btn--sm" data-wa-link href="#workbench" target="_blank" rel="noopener noreferrer" data-i18n="mobileWhatsapp">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <nav id="mobile-bar" class="mobile-bar" aria-label="Quick actions">
+    <a class="btn btn--whatsapp btn--sm" data-wa-link href="#workbench" target="_blank" rel="noopener noreferrer" data-i18n="mobileWhatsapp">WhatsApp</a>
+    <a class="btn btn--primary btn--sm" href="#workbench" data-jump-tab="order" data-i18n="mobileOrder">ऑर्डर करें</a>
+  </nav>
+
+  <!-- Modals -->
+  <dialog id="lightbox-modal" class="modal" aria-labelledby="lightbox-title">
+    <div class="modal__head">
+      <h3 id="lightbox-title" style="margin:0"></h3>
+      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें">✕</button>
+    </div>
+    <div id="lightbox-body" class="modal__body"></div>
+  </dialog>
+
+  <dialog id="preview-modal" class="modal" aria-labelledby="preview-modal-title">
+    <div class="modal__head">
+      <h3 id="preview-modal-title" style="margin:0"></h3>
+      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें">✕</button>
+    </div>
+    <div id="preview-modal-body" class="modal__body"></div>
+  </dialog>
+
+  <dialog id="privacy-modal" class="modal" aria-labelledby="privacy-title">
+    <div class="modal__head">
+      <h3 id="privacy-title" style="margin:0" data-i18n="privacyTitle">गोपनीयता नीति</h3>
+      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें">✕</button>
+    </div>
+    <div class="modal__body">
+      <p data-i18n="privacyBody1"></p>
+      <p data-i18n="privacyBody2"></p>
+      <p data-i18n="privacyBody3"></p>
+      <a id="privacy-delete-wa" class="btn btn--whatsapp btn--sm" href="#workbench" target="_blank" rel="noopener noreferrer" data-i18n="privacyDeleteBtn">मेरी सामग्री हटाएँ (WhatsApp)</a>
+    </div>
+  </dialog>
+
+  <dialog id="refund-modal" class="modal" aria-labelledby="refund-title">
+    <div class="modal__head">
+      <h3 id="refund-title" style="margin:0" data-i18n="refundTitle">सुधार और रिफ़ंड नीति</h3>
+      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें">✕</button>
+    </div>
+    <div class="modal__body">
+      <p data-i18n="refundBody1"></p>
+      <p data-i18n="refundBody2"></p>
+      <p data-i18n="refundBody3"></p>
+    </div>
+  </dialog>
+
+  <div id="app-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
