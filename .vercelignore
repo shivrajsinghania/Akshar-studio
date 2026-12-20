@@ -1,5 +1,8 @@
 run-website.bat
 QA.md
+README.md
+ARCHITECTURE.md
+DEPLOYMENT.md
 apps-script
 tests
 .gitignore
