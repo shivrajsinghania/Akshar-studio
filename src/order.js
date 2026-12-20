@@ -7,7 +7,14 @@ import {
   trackEvent
 } from "./store.js";
 import { t, pickLang, getLang, onLangChange } from "./i18n.js";
-import { estimate, formatEstimateRange } from "./calculator.js";
+import {
+  estimate,
+  formatEstimateRange,
+  getQtyLabelKey,
+  getDefaultQty,
+  getUrgentLabelText,
+  SERVICE_LABEL_KEYS
+} from "./calculator.js";
 import {
   normalizeIndianPhone,
   buildWhatsappUrl,
@@ -25,6 +32,8 @@ export function initOrderForm(onSwitchWorkbenchTab) {
 
   const step1El = document.getElementById("order-step-1");
   const step2El = document.getElementById("order-step-2");
+  const stepInd1 = document.getElementById("order-ind-1");
+  const stepInd2 = document.getElementById("order-ind-2");
   const continueBtn = document.getElementById("ord-continue-btn");
   const backBtn = document.getElementById("ord-back-btn");
 
@@ -36,10 +45,15 @@ export function initOrderForm(onSwitchWorkbenchTab) {
   const qtyInput = document.getElementById("ord-qty");
   const qtyLabel = document.getElementById("ord-qty-label");
   const complexityWrap = document.getElementById("ord-complexity-wrap");
+  const urgentLabelEl = document.getElementById("ord-urgent-label");
   const summaryEst = document.getElementById("ord-summary-estimate");
+  const summaryMeta = document.getElementById("ord-summary-meta");
+  const submitWaBtn = document.getElementById("ord-submit-wa-btn");
   const submitBtn = document.getElementById("ord-submit-btn");
   const errorBanner = document.getElementById("ord-network-error");
   const successCard = document.getElementById("order-success-card");
+
+  let submitMode = "whatsapp";
 
   function populateDynamicOptions() {
     const brand = getLiveBrand();
@@ -91,17 +105,27 @@ export function initOrderForm(onSwitchWorkbenchTab) {
   function updateEstimateBar() {
     const st = getFormState();
     const brand = getLiveBrand();
-    if (st.service === "mcq") qtyLabel.textContent = t("qtyQuestionsLabel");
-    else if (st.service === "retainer") qtyLabel.textContent = t("qtyMonthlyPagesLabel");
-    else qtyLabel.textContent = t("qtyPagesLabel");
+    const liveRates = getLiveRates();
 
-    if (complexityWrap) complexityWrap.hidden = st.service !== "notes";
+    qtyLabel.textContent = t(getQtyLabelKey(st.service));
+
+    if (complexityWrap) {
+      complexityWrap.hidden = st.service !== "notes" && st.service !== "book";
+    }
+    if (urgentLabelEl) {
+      urgentLabelEl.textContent = getUrgentLabelText(st.service, liveRates);
+    }
     if (fileGroup) {
       fileGroup.hidden = !(brand.features.formUpload && st.materialMode === "upload");
     }
 
-    const res = estimate(st, getLiveRates());
+    const res = estimate(st, liveRates);
     summaryEst.textContent = res.valid ? formatEstimateRange(res) : "—";
+    if (summaryMeta) {
+      const srvName = t(SERVICE_LABEL_KEYS[st.service] || "serviceNotes");
+      const speedTxt = st.speed === "urgent" ? "12h" : "24h";
+      summaryMeta.textContent = `${srvName} · ${st.qty || "—"} · ${speedTxt}`;
+    }
   }
 
   function saveDraft() {
@@ -178,7 +202,8 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     let ok = true;
     const brand = getLiveBrand();
 
-    if (st.classes.length === 0) {
+    const classOptional = st.service === "poster" || st.service === "ppt" || st.service === "retainer";
+    if (!classOptional && st.classes.length === 0) {
       setFieldError("err-class", t("errClass"));
       ok = false;
     } else setFieldError("err-class", "");
@@ -214,13 +239,14 @@ export function initOrderForm(onSwitchWorkbenchTab) {
   }
 
   function goToStep(stepNum) {
-    if (stepNum === 2) {
-      step1El.hidden = true;
-      step2El.hidden = false;
+    const isStep2 = stepNum === 2;
+    step1El.hidden = isStep2;
+    step2El.hidden = !isStep2;
+    stepInd1?.classList.toggle("is-active", !isStep2);
+    stepInd1?.classList.toggle("is-done", isStep2);
+    stepInd2?.classList.toggle("is-active", isStep2);
+    if (isStep2) {
       document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      step1El.hidden = false;
-      step2El.hidden = true;
     }
   }
 
@@ -236,29 +262,41 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     goToStep(1);
   });
 
-  function buildWhatsappSummary(code, st) {
+  stepInd1?.addEventListener("click", () => goToStep(1));
+  stepInd2?.addEventListener("click", () => {
+    const st = getFormState();
+    if (validateStep1(st).ok) goToStep(2);
+  });
+
+  function buildWhatsappSummary(code, st, est) {
     const brand = pickLang(getLiveBrand().name);
-    const serviceMap = {
-      notes: t("serviceNotes"),
-      mcq: t("serviceMcq"),
-      test: t("serviceTest"),
-      retainer: t("serviceRetainer")
-    };
-    const speedStr = st.speed === "urgent" ? "12h" : "24h";
-    return [
-      `नमस्ते ${brand}, मैंने नया ऑर्डर किया है।`,
-      `कोड: ${code}`,
-      `नाम: ${st.director} | कोचिंग: ${st.coaching}`,
-      `सेवा: ${serviceMap[st.service] || st.service} | मात्रा: ${st.qty} | डिलीवरी: ${speedStr}`
-    ].join("\n");
+    const srvName = t(SERVICE_LABEL_KEYS[st.service] || "serviceNotes");
+    const speedStr = st.speed === "urgent" ? "12 घंटे (Urgent)" : "24 घंटे (Standard)";
+    const estStr = est?.valid ? formatEstimateRange(est) : "—";
+    const lines = [
+      `नमस्ते ${brand}, मैंने नया ऑर्डर भेजा है:`,
+      `• ऑर्डर कोड: ${code}`,
+      `• नाम: ${st.director}`,
+      `• कोचिंग: ${st.coaching}`,
+      `• फोन: ${st.phoneRaw}`,
+      `• सेवा: ${srvName}`,
+      `• विषय/टॉपिक: ${st.subject}`,
+      `• मात्रा: ${st.qty} | डिलीवरी: ${speedStr}`,
+      `• बोर्ड: ${st.board}${st.classes.length ? ` | कक्षा: ${st.classes.join(", ")}` : ""} | माध्यम: ${st.medium.toUpperCase()}`,
+      `• अनुमानित खर्च: ${estStr}`
+    ];
+    if (st.notes) {
+      lines.push(`• निर्देश: ${st.notes}`);
+    }
+    return lines.join("\n");
   }
 
-  function renderSuccess(code, st) {
+  function renderSuccess(code, st, est, openWaNow = false) {
     form.hidden = true;
     errorBanner.hidden = true;
     successCard.hidden = false;
 
-    const waUrl = buildWhatsappUrl(buildWhatsappSummary(code, st));
+    const waUrl = buildWhatsappUrl(buildWhatsappSummary(code, st, est));
     successCard.innerHTML = `
       <span class="stamp stamp--leaf">${t("orderSuccessTitle")}</span>
       <div class="order-code-box">
@@ -267,7 +305,7 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       </div>
       <p>${t("orderSuccessHelp")}</p>
       <div class="hero__cta">
-        <a class="btn btn--whatsapp" href="${waUrl}" target="_blank" rel="noopener noreferrer">${t("sendOnWhatsapp")}</a>
+        <a class="btn btn--whatsapp" id="success-wa-link" href="${waUrl}" target="_blank" rel="noopener noreferrer">${t("sendOnWhatsapp")}</a>
         <button type="button" class="btn btn--secondary" id="new-order-btn">${t("newOrderBtn")}</button>
       </div>
     `;
@@ -289,11 +327,18 @@ export function initOrderForm(onSwitchWorkbenchTab) {
 
     const statusCodeInput = document.getElementById("status-code");
     if (statusCodeInput) statusCodeInput.value = code;
+
+    if (openWaNow) {
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
   }
 
-  async function submitOrder(payload, st) {
-    submitBtn.disabled = true;
-    submitBtn.textContent = t("orderSubmitting");
+  async function submitOrder(payload, st, est, openWaNow) {
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitWaBtn) {
+      submitWaBtn.disabled = true;
+      submitWaBtn.textContent = t("orderSubmitting");
+    }
     errorBanner.hidden = true;
 
     const brand = getLiveBrand();
@@ -302,9 +347,12 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     if (!endpoint) {
       const localRecord = saveLocalOrder(payload);
       trackEvent("order_submitted", localRecord.code);
-      submitBtn.disabled = false;
-      submitBtn.textContent = t("orderSubmit");
-      renderSuccess(localRecord.code, st);
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitWaBtn) {
+        submitWaBtn.disabled = false;
+        submitWaBtn.textContent = t("orderSubmitWa");
+      }
+      renderSuccess(localRecord.code, st, est, openWaNow);
       return;
     }
 
@@ -324,24 +372,38 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       if (!data?.ok || !data?.code) throw new Error("Invalid response");
       saveLocalOrder({ ...payload, code: data.code });
       trackEvent("order_submitted", data.code);
-      renderSuccess(data.code, st);
+      renderSuccess(data.code, st, est, openWaNow);
     } catch {
       clearTimeout(timer);
       const localRecord = saveLocalOrder(payload);
       trackEvent("order_submitted_local", localRecord.code);
-      renderSuccess(localRecord.code, st);
+      renderSuccess(localRecord.code, st, est, openWaNow);
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = t("orderSubmit");
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitWaBtn) {
+        submitWaBtn.disabled = false;
+        submitWaBtn.textContent = t("orderSubmitWa");
+      }
     }
   }
+
+  submitWaBtn?.addEventListener("click", () => {
+    submitMode = "whatsapp";
+  });
+
+  submitBtn?.addEventListener("click", () => {
+    submitMode = "code";
+  });
 
   form.addEventListener("input", () => {
     updateEstimateBar();
     saveDraft();
   });
 
-  form.addEventListener("change", () => {
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "service") {
+      qtyInput.value = getDefaultQty(e.target.value);
+    }
     updateEstimateBar();
     saveDraft();
   });
@@ -367,7 +429,7 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       medium: st.medium,
       service: st.service,
       qty: Number(st.qty),
-      complexity: st.service === "notes" ? st.complexity : "",
+      complexity: st.service === "notes" || st.service === "book" ? st.complexity : "",
       template: st.template,
       speed: st.speed,
       materialMode: st.materialMode,
@@ -378,7 +440,7 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       website: st.website
     };
 
-    submitOrder(payload, st);
+    submitOrder(payload, st, step2.est, submitMode === "whatsapp");
   });
 
   onLangChange(() => {
@@ -399,6 +461,20 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       if (compRadio) compRadio.checked = true;
       const speedRadio = form.querySelector(`input[name="speed"][value="${calcState.speed}"]`);
       if (speedRadio) speedRadio.checked = true;
+      form.hidden = false;
+      successCard.hidden = true;
+      updateEstimateBar();
+      saveDraft();
+      if (typeof onSwitchWorkbenchTab === "function") onSwitchWorkbenchTab("order");
+      goToStep(1);
+      document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth" });
+    },
+    selectService(serviceId) {
+      const serviceRadio = form.querySelector(`input[name="service"][value="${serviceId}"]`);
+      if (serviceRadio) serviceRadio.checked = true;
+      qtyInput.value = getDefaultQty(serviceId);
+      form.hidden = false;
+      successCard.hidden = true;
       updateEstimateBar();
       saveDraft();
       if (typeof onSwitchWorkbenchTab === "function") onSwitchWorkbenchTab("order");
@@ -407,6 +483,8 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     },
     selectTemplate(templateId) {
       templateSelect.value = templateId;
+      form.hidden = false;
+      successCard.hidden = true;
       saveDraft();
       if (typeof onSwitchWorkbenchTab === "function") onSwitchWorkbenchTab("order");
       goToStep(1);

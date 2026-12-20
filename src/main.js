@@ -1,4 +1,4 @@
-import { FAQ } from "../config.js";
+import { FAQ, SERVICES } from "../config.js";
 import { getLiveBrand, getLiveSamples, trackEvent } from "./store.js";
 import { initLang, setLang, pickLang, t, onLangChange } from "./i18n.js";
 import { buildWhatsappUrl, copyToClipboard, showToast } from "./utils.js";
@@ -42,17 +42,65 @@ function renderHeroVisual() {
   }
 }
 
+function renderServices(onEstimateService, onOrderService) {
+  const grid = document.getElementById("services-grid");
+  if (!grid) return;
+
+  grid.innerHTML = SERVICES.map(
+    (srv) => `
+    <article class="service-card service-card--${srv.accent || "blue"}">
+      <div class="service-card__top">
+        <span class="service-card__badge">${pickLang(srv.badge)}</span>
+      </div>
+      <h3 class="service-card__title">${pickLang(srv.title)}</h3>
+      <p class="service-card__desc">${pickLang(srv.desc)}</p>
+      <div class="service-card__actions">
+        <button type="button" class="btn btn--secondary btn--sm" data-srv-estimate="${srv.id}">${t("serviceCardEstimate")}</button>
+        <button type="button" class="btn btn--primary btn--sm" data-srv-order="${srv.id}">${t("serviceCardOrder")}</button>
+      </div>
+    </article>
+  `
+  ).join("");
+
+  if (!grid.dataset.wired) {
+    grid.dataset.wired = "1";
+    grid.addEventListener("click", (e) => {
+      const estBtn = e.target.closest("[data-srv-estimate]");
+      if (estBtn && typeof onEstimateService === "function") {
+        onEstimateService(estBtn.dataset.srvEstimate);
+        return;
+      }
+      const ordBtn = e.target.closest("[data-srv-order]");
+      if (ordBtn && typeof onOrderService === "function") {
+        onOrderService(ordBtn.dataset.srvOrder);
+      }
+    });
+  }
+}
+
 function renderFaq() {
   const container = document.getElementById("faq-list");
   if (!container) return;
-  container.innerHTML = FAQ.map(
-    (item) => `
+
+  // Deduplicate by question text so duplicate FAQ rows can never appear
+  const seen = new Set();
+  const uniqueFaq = FAQ.filter((item) => {
+    const key = (item?.q?.en || item?.q?.hi || "").trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  container.innerHTML = uniqueFaq
+    .map(
+      (item) => `
     <details class="faq-item">
       <summary>${pickLang(item.q)}</summary>
       <div class="faq-item__body">${pickLang(item.a)}</div>
     </details>
   `
-  ).join("");
+    )
+    .join("");
 }
 
 function initWorkbenchTabs() {
@@ -144,6 +192,36 @@ function wireFooterUpi() {
   }
 }
 
+/**
+ * Private owner-only access to the Admin Panel (no public links anywhere on the site).
+ * Access via: Ctrl+Shift+A on keyboard, OR 5 quick taps on the footer brand name.
+ */
+function wireHiddenAdminAccess() {
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      window.location.href = "/admin.html";
+    }
+  });
+
+  const footerBrand = document.getElementById("footer-brand-trigger");
+  if (!footerBrand) return;
+  let tapCount = 0;
+  let tapTimer = null;
+  footerBrand.addEventListener("click", () => {
+    tapCount += 1;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      window.location.href = "/admin.html";
+      return;
+    }
+    tapTimer = setTimeout(() => {
+      tapCount = 0;
+    }, 2500);
+  });
+}
+
 function boot() {
   initLang();
   trackEvent("page_visit", window.location.pathname || "/");
@@ -156,19 +234,31 @@ function boot() {
 
   const switchTab = initWorkbenchTabs();
   const orderApi = initOrderForm(switchTab);
-  initCalculator((calcState) => orderApi?.applyFromCalculator(calcState));
+  const calcApi = initCalculator((calcState) => orderApi?.applyFromCalculator(calcState));
   initSlider();
   initGallery((templateId) => orderApi?.selectTemplate(templateId));
   initStatusLookup();
 
+  const onEstimateService = (serviceId) => {
+    calcApi?.setService(serviceId);
+    switchTab("pricing");
+    document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth" });
+  };
+  const onOrderService = (serviceId) => {
+    orderApi?.selectService(serviceId);
+  };
+
+  renderServices(onEstimateService, onOrderService);
   renderHeroVisual();
   renderFaq();
   wireWhatsappLinks();
   wireModals();
   wireMobileBarVisibility();
   wireFooterUpi();
+  wireHiddenAdminAccess();
 
   onLangChange(() => {
+    renderServices(onEstimateService, onOrderService);
     renderHeroVisual();
     renderFaq();
     wireWhatsappLinks();

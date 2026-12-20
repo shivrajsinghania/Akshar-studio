@@ -1,4 +1,4 @@
-import { BRAND_CONFIG, RATES, SAMPLES, SUBJECT_SUGGESTIONS, FAQ, STRINGS } from "../config.js";
+import { SERVICES, SUBJECT_SUGGESTIONS, FAQ, STRINGS } from "../config.js";
 import {
   getLiveBrand,
   getLiveRates,
@@ -13,6 +13,7 @@ import {
 import { showToast, safeStorage, escapeHtml, sanitizeImageUrl, sanitizeCsvCell } from "./utils.js";
 
 const SESSION_AUTH_KEY = "akshar_admin_unlocked";
+const LOCKOUT_KEY = "akshar_admin_lockout_until";
 
 function fileToCompressedDataUrl(file, maxWidth = 800) {
   return new Promise((resolve, reject) => {
@@ -53,7 +54,6 @@ function renderAnalytics() {
     <div class="kpi-card"><div class="kpi-card__label">Orders Recorded</div><div class="kpi-card__val">${orders.length}</div></div>
   `;
 
-  // 7-day bar chart
   const days = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(Date.now() - i * 86400000);
@@ -96,13 +96,20 @@ function populateRatesForm() {
   f.minimumOrder.value = r.minimumOrder;
   f.notesClean.value = r.notes.clean;
   f.notesHeavy.value = r.notes.heavy;
+  f.bookClean.value = r.book.clean;
+  f.bookHeavy.value = r.book.heavy;
   f.urgentNotes.value = r.urgent.notesPerPage;
+  f.urgentFlat.value = r.urgent.mcqFlat;
+  f.qbank100.value = r.qbank.bundles[0].price;
+  f.qbank200.value = r.qbank.bundles[1].price;
+  f.qbank500.value = r.qbank.bundles[2].price;
   f.mcq100.value = r.mcq.bundles[0].price;
   f.mcq150.value = r.mcq.bundles[1].price;
   f.mcq200.value = r.mcq.bundles[2].price;
   f.mcqOverflow.value = r.mcq.overflowPerQuestion;
   f.testPerPage.value = r.test.perPage;
-  f.urgentFlat.value = r.urgent.mcqFlat;
+  f.pptPerSlide.value = r.ppt.perSlide;
+  f.posterPerDesign.value = r.poster.perDesign;
   f.ret40.value = r.retainer.tiers[0].price;
   f.ret60.value = r.retainer.tiers[1].price;
   f.ret80.value = r.retainer.tiers[2].price;
@@ -115,10 +122,10 @@ function renderSamplesManager() {
   el.innerHTML = list
     .map(
       (s, idx) => `
-    <div class="card template-card template-card--compact">
+    <div class="card template-card">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        <img src="${escapeHtml(sanitizeImageUrl(s.before))}" alt="Before" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid var(--rule)">
-        <img src="${escapeHtml(sanitizeImageUrl(s.after))}" alt="After" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid var(--rule)">
+        <img src="${escapeHtml(sanitizeImageUrl(s.before))}" alt="Before" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff;border-radius:4px;border:1px solid var(--rule)">
+        <img src="${escapeHtml(sanitizeImageUrl(s.after))}" alt="After" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff;border-radius:4px;border:1px solid var(--rule)">
       </div>
       <strong>${escapeHtml(s.title.en)} / ${escapeHtml(s.title.hi)}</strong>
       <button type="button" class="btn btn--sm" data-del-sample="${idx}" style="border:1px solid var(--stamp);color:var(--stamp)">Remove Sample</button>
@@ -199,6 +206,9 @@ function initAdminApp() {
   const loginCard = document.getElementById("admin-login-card");
   const dash = document.getElementById("admin-dashboard");
   const logoutBtn = document.getElementById("admin-logout-btn");
+  const pinErr = document.getElementById("admin-pin-err");
+
+  let failedAttempts = 0;
 
   function unlock() {
     loginCard.hidden = true;
@@ -217,14 +227,32 @@ function initAdminApp() {
 
   document.getElementById("admin-login-form").addEventListener("submit", (e) => {
     e.preventDefault();
+    const lockUntil = Number(safeStorage.get(LOCKOUT_KEY, true) || "0");
+    if (Date.now() < lockUntil) {
+      const secs = Math.ceil((lockUntil - Date.now()) / 1000);
+      pinErr.textContent = `⚠ Too many wrong tries. Wait ${secs}s.`;
+      pinErr.hidden = false;
+      return;
+    }
+
     const entered = document.getElementById("admin-pin-input").value.trim();
     const expected = getLiveBrand().admin?.defaultPin || "1234";
     if (entered === expected) {
+      failedAttempts = 0;
+      safeStorage.remove(LOCKOUT_KEY, true);
       safeStorage.set(SESSION_AUTH_KEY, "1", true);
-      document.getElementById("admin-pin-err").hidden = true;
+      pinErr.hidden = true;
       unlock();
     } else {
-      document.getElementById("admin-pin-err").hidden = false;
+      failedAttempts += 1;
+      if (failedAttempts >= 5) {
+        safeStorage.set(LOCKOUT_KEY, String(Date.now() + 30000), true);
+        failedAttempts = 0;
+        pinErr.textContent = "⚠ Too many wrong tries. Locked for 30s.";
+      } else {
+        pinErr.textContent = "⚠ Incorrect PIN.";
+      }
+      pinErr.hidden = false;
     }
   });
 
@@ -233,7 +261,6 @@ function initAdminApp() {
     location.reload();
   });
 
-  // Tabs
   const tabs = document.querySelectorAll("[data-admin-tab]");
   const panels = document.querySelectorAll("[data-admin-panel]");
   tabs.forEach((btn) => {
@@ -246,7 +273,6 @@ function initAdminApp() {
     });
   });
 
-  // Visits actions
   document.getElementById("clear-visits-btn").addEventListener("click", () => {
     clearVisitLog();
     renderAnalytics();
@@ -264,15 +290,24 @@ function initAdminApp() {
     a.click();
   });
 
-  // Save rates
   document.getElementById("admin-rates-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const f = e.target;
     const current = getLiveRates();
+    const flatUrgent = Number(f.urgentFlat.value);
     const updated = {
       ...current,
       minimumOrder: Number(f.minimumOrder.value),
       notes: { clean: Number(f.notesClean.value), heavy: Number(f.notesHeavy.value) },
+      book: { ...current.book, clean: Number(f.bookClean.value), heavy: Number(f.bookHeavy.value) },
+      qbank: {
+        ...current.qbank,
+        bundles: [
+          { upTo: 100, price: Number(f.qbank100.value) },
+          { upTo: 200, price: Number(f.qbank200.value) },
+          { upTo: 500, price: Number(f.qbank500.value) }
+        ]
+      },
       mcq: {
         ...current.mcq,
         bundles: [
@@ -283,6 +318,8 @@ function initAdminApp() {
         overflowPerQuestion: Number(f.mcqOverflow.value)
       },
       test: { ...current.test, perPage: Number(f.testPerPage.value) },
+      ppt: { ...current.ppt, perSlide: Number(f.pptPerSlide.value) },
+      poster: { ...current.poster, perDesign: Number(f.posterPerDesign.value) },
       retainer: {
         tiers: [
           { pages: 40, price: Number(f.ret40.value) },
@@ -294,8 +331,11 @@ function initAdminApp() {
       urgent: {
         ...current.urgent,
         notesPerPage: Number(f.urgentNotes.value),
-        mcqFlat: Number(f.urgentFlat.value),
-        testFlat: Number(f.urgentFlat.value)
+        bookPerPage: Number(f.urgentNotes.value),
+        mcqFlat: flatUrgent,
+        qbankFlat: flatUrgent,
+        testFlat: flatUrgent,
+        pptFlat: flatUrgent
       }
     };
     saveOverrides({ rates: updated });
@@ -310,7 +350,6 @@ function initAdminApp() {
     showToast("Reset to default config.js values.");
   });
 
-  // Add sample
   document.getElementById("admin-add-sample-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
@@ -339,7 +378,6 @@ function initAdminApp() {
     showToast("New sample added to website!");
   });
 
-  // Save brand settings
   document.getElementById("admin-brand-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const f = e.target;
@@ -357,7 +395,6 @@ function initAdminApp() {
     showToast("Brand & Admin settings saved!");
   });
 
-  // Export updated config.js for permanent deployment
   document.getElementById("download-config-btn").addEventListener("click", () => {
     const brand = getLiveBrand();
     const rates = getLiveRates();
@@ -367,6 +404,7 @@ function initAdminApp() {
       `// Exported from Akshar Studio Admin Panel`,
       `export const BRAND_CONFIG = ${JSON.stringify(brand, null, 2)};`,
       `export const RATES = ${JSON.stringify(rates, null, 2)};`,
+      `export const SERVICES = ${JSON.stringify(SERVICES, null, 2)};`,
       `export const SAMPLES = ${JSON.stringify(samples, null, 2)};`,
       `export const TEMPLATES = ${JSON.stringify(templates, null, 2)};`,
       `export const SUBJECT_SUGGESTIONS = ${JSON.stringify(SUBJECT_SUGGESTIONS, null, 2)};`,

@@ -1,10 +1,68 @@
 import { RATES } from "../config.js";
-import { getLiveRates, trackEvent } from "./store.js";
-import { t, onLangChange } from "./i18n.js";
-import { formatINR } from "./utils.js";
+import { getLiveBrand, getLiveRates, trackEvent } from "./store.js";
+import { t, pickLang, onLangChange } from "./i18n.js";
+import { formatINR, buildWhatsappUrl } from "./utils.js";
+
+export const SERVICE_LABEL_KEYS = {
+  notes: "serviceNotes",
+  book: "serviceBook",
+  qbank: "serviceQbank",
+  test: "serviceTest",
+  ppt: "servicePpt",
+  poster: "servicePoster",
+  mcq: "serviceMcq",
+  retainer: "serviceRetainer"
+};
+
+export function getQtyLabelKey(service) {
+  if (service === "mcq" || service === "qbank") return "qtyQuestionsLabel";
+  if (service === "ppt") return "qtySlidesLabel";
+  if (service === "poster") return "qtyDesignsLabel";
+  if (service === "retainer") return "qtyMonthlyPagesLabel";
+  return "qtyPagesLabel";
+}
+
+export function getDefaultQty(service) {
+  switch (service) {
+    case "book":
+      return "20";
+    case "qbank":
+    case "mcq":
+      return "100";
+    case "test":
+      return "4";
+    case "ppt":
+      return "10";
+    case "poster":
+      return "1";
+    case "retainer":
+      return "40";
+    default:
+      return "10";
+  }
+}
+
+export function getUrgentLabelText(service, rates = RATES) {
+  const u = rates.urgent || RATES.urgent;
+  if (service === "retainer") {
+    return t("deliveryUrgentIncluded");
+  }
+  if (service === "notes") {
+    return t("deliveryUrgentPerPage", { fee: u.notesPerPage ?? 5 });
+  }
+  if (service === "book") {
+    return t("deliveryUrgentPerPage", { fee: u.bookPerPage ?? u.notesPerPage ?? 5 });
+  }
+  let flat = u.testFlat ?? 40;
+  if (service === "qbank") flat = u.qbankFlat ?? 50;
+  else if (service === "mcq") flat = u.mcqFlat ?? 40;
+  else if (service === "ppt") flat = u.pptFlat ?? 40;
+  else if (service === "poster") flat = u.posterFlat ?? 30;
+  return t("deliveryUrgentFlat", { fee: flat });
+}
 
 /**
- * Pure price estimator.
+ * Pure price estimator for all 8 studio services.
  */
 export function estimate(state, config = RATES) {
   const service = state.service || "notes";
@@ -26,7 +84,7 @@ export function estimate(state, config = RATES) {
     return { valid: false, reason: "invalid_qty" };
   }
 
-  const limit = config.limits[service];
+  const limit = config.limits?.[service];
   if (limit && qty > limit) {
     return { valid: false, reason: "over_limit" };
   }
@@ -35,6 +93,7 @@ export function estimate(state, config = RATES) {
   let baseMax = 0;
   let urgentFee = 0;
   let packagePages = null;
+  let serviceMin = config.minimumOrder;
   const lines = [];
   let note = null;
 
@@ -50,6 +109,36 @@ export function estimate(state, config = RATES) {
     }
     if (speed === "urgent") {
       urgentFee = qty * config.urgent.notesPerPage;
+    }
+  } else if (service === "book") {
+    const bookCfg = config.book || { clean: 18, heavy: 25, min: 149 };
+    serviceMin = Math.max(config.minimumOrder, bookCfg.min || 0);
+    if (complexity === "unsure") {
+      baseMin = qty * bookCfg.clean;
+      baseMax = qty * bookCfg.heavy;
+      note = "unsure";
+    } else if (complexity === "heavy") {
+      baseMin = baseMax = qty * bookCfg.heavy;
+    } else {
+      baseMin = baseMax = qty * bookCfg.clean;
+    }
+    if (speed === "urgent") {
+      urgentFee = qty * (config.urgent.bookPerPage ?? config.urgent.notesPerPage ?? 5);
+    }
+  } else if (service === "qbank") {
+    const qb = config.qbank || RATES.qbank;
+    const [b1, b2, b3] = qb.bundles;
+    if (qty <= b1.upTo) {
+      baseMin = baseMax = Math.min(qty * qb.perQuestion, b1.price);
+    } else if (qty <= b2.upTo) {
+      baseMin = baseMax = b2.price;
+    } else if (qty <= b3.upTo) {
+      baseMin = baseMax = b3.price;
+    } else {
+      baseMin = baseMax = b3.price + (qty - qb.overflowFrom) * qb.overflowPerQuestion;
+    }
+    if (speed === "urgent") {
+      urgentFee = config.urgent.qbankFlat ?? 50;
     }
   } else if (service === "mcq") {
     const b100 = config.mcq.bundles[0];
@@ -79,6 +168,19 @@ export function estimate(state, config = RATES) {
     if (speed === "urgent") {
       urgentFee = config.urgent.testFlat;
     }
+  } else if (service === "ppt") {
+    const pptCfg = config.ppt || { perSlide: 15, min: 99 };
+    serviceMin = Math.max(config.minimumOrder, pptCfg.min || 0);
+    baseMin = baseMax = qty * pptCfg.perSlide;
+    if (speed === "urgent") {
+      urgentFee = config.urgent.pptFlat ?? 40;
+    }
+  } else if (service === "poster") {
+    const posterCfg = config.poster || { perDesign: 79 };
+    baseMin = baseMax = qty * posterCfg.perDesign;
+    if (speed === "urgent") {
+      urgentFee = config.urgent.posterFlat ?? 30;
+    }
   } else if (service === "retainer") {
     const tiers = config.retainer.tiers;
     const matched = tiers.find((tier) => qty <= tier.pages);
@@ -96,9 +198,9 @@ export function estimate(state, config = RATES) {
   let totalMin = Math.round(baseMin + urgentFee);
   let totalMax = Math.round(baseMax + urgentFee);
 
-  if (service !== "retainer" && totalMin < config.minimumOrder) {
-    totalMin = config.minimumOrder;
-    if (totalMax < config.minimumOrder) totalMax = config.minimumOrder;
+  if (service !== "retainer" && totalMin < serviceMin) {
+    totalMin = serviceMin;
+    if (totalMax < serviceMin) totalMax = serviceMin;
     note = note ? `${note},minimum` : "minimum";
   }
 
@@ -127,13 +229,15 @@ export function formatEstimateRange(res) {
 
 export function initCalculator(onApplyToOrder) {
   const form = document.getElementById("calc-form");
-  if (!form) return;
+  if (!form) return null;
 
   const qtyInput = document.getElementById("calc-qty");
   const qtyLabel = document.getElementById("calc-qty-label");
   const complexityGroup = document.getElementById("calc-complexity-group");
+  const urgentLabelEl = document.getElementById("calc-urgent-label");
   const resultBox = document.getElementById("calc-result-body");
   const applyBtn = document.getElementById("calc-apply-btn");
+  const waBtn = document.getElementById("calc-wa-btn");
 
   const state = {
     service: "notes",
@@ -144,23 +248,30 @@ export function initCalculator(onApplyToOrder) {
 
   let trackedUse = false;
 
-  function updateQtyLabel() {
-    if (state.service === "mcq") qtyLabel.textContent = t("qtyQuestionsLabel");
-    else if (state.service === "retainer") qtyLabel.textContent = t("qtyMonthlyPagesLabel");
-    else qtyLabel.textContent = t("qtyPagesLabel");
-
-    complexityGroup.hidden = state.service !== "notes";
+  function updateDynamicLabels(liveRates) {
+    qtyLabel.textContent = t(getQtyLabelKey(state.service));
+    complexityGroup.hidden = state.service !== "notes" && state.service !== "book";
+    if (urgentLabelEl) {
+      urgentLabelEl.textContent = getUrgentLabelText(state.service, liveRates);
+    }
   }
 
   function render() {
-    updateQtyLabel();
     const liveRates = getLiveRates();
+    updateDynamicLabels(liveRates);
     const res = estimate(state, liveRates);
 
     if (!res.valid) {
       applyBtn.disabled = true;
       const msg = res.reason === "over_limit" ? t("calcOverLimit") : t("calcInvalidQty");
       resultBox.innerHTML = `<p class="field__error" role="alert">${msg}</p>`;
+      if (waBtn) {
+        const brandName = pickLang(getLiveBrand().name);
+        const srvName = t(SERVICE_LABEL_KEYS[state.service] || "serviceNotes");
+        waBtn.href = buildWhatsappUrl(
+          `नमस्ते ${brandName}, मुझे ${srvName} के लिए रेट जानना है (मात्रा: ${state.qty || "कस्टम"})।`
+        );
+      }
       return;
     }
 
@@ -202,6 +313,29 @@ export function initCalculator(onApplyToOrder) {
       <ul class="calc-lines">${lineItems}</ul>
       ${notesHtml.join("")}
     `;
+
+    if (waBtn) {
+      const brandName = pickLang(getLiveBrand().name);
+      const srvName = t(SERVICE_LABEL_KEYS[state.service] || "serviceNotes");
+      const speedLabel = state.speed === "urgent" ? "12h Urgent" : "24h Standard";
+      waBtn.href = buildWhatsappUrl(
+        [
+          `नमस्ते ${brandName}, मैंने रेट कैलकुलेटर से अंदाज़ा देखा है:`,
+          `सेवा: ${srvName}`,
+          `मात्रा: ${state.qty} | डिलीवरी: ${speedLabel}`,
+          `अनुमानित खर्च: ${totalStr}`
+        ].join("\n")
+      );
+    }
+  }
+
+  function setService(serviceId) {
+    const radio = form.querySelector(`input[name="calc-service"][value="${serviceId}"]`);
+    if (radio) radio.checked = true;
+    state.service = serviceId;
+    state.qty = getDefaultQty(serviceId);
+    qtyInput.value = state.qty;
+    render();
   }
 
   form.addEventListener("change", (e) => {
@@ -212,16 +346,8 @@ export function initCalculator(onApplyToOrder) {
     }
     if (target.name === "calc-service") {
       state.service = target.value;
-      if (state.service === "mcq" && Number(state.qty) < 50) {
-        state.qty = "100";
-        qtyInput.value = "100";
-      } else if (state.service === "retainer" && Number(state.qty) < 40) {
-        state.qty = "40";
-        qtyInput.value = "40";
-      } else if (state.service === "test" && Number(state.qty) > 20) {
-        state.qty = "4";
-        qtyInput.value = "4";
-      }
+      state.qty = getDefaultQty(state.service);
+      qtyInput.value = state.qty;
     } else if (target.name === "calc-complexity") {
       state.complexity = target.value;
     } else if (target.name === "calc-speed") {
@@ -244,4 +370,6 @@ export function initCalculator(onApplyToOrder) {
 
   onLangChange(render);
   render();
+
+  return { setService };
 }

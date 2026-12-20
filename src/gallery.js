@@ -24,7 +24,7 @@ export function initGallery(onSelectTemplate) {
         const desc = pickLang(item.description);
         const imgSrc = item.thumb || item.after || "";
         const mediaHtml = imgSrc
-          ? `<img src="${imgSrc}" alt="${title}" loading="lazy">`
+          ? `<img src="${imgSrc}" alt="${title}" loading="lazy"><span class="template-card__zoom-pill">${t("zoomHintChip")}</span>`
           : `<div class="placeholder-box" style="padding:12px">
                <span class="stamp" style="font-size:0.75rem">${t("sampleComingSoon")}</span>
              </div>`;
@@ -33,7 +33,7 @@ export function initGallery(onSelectTemplate) {
           .join("");
 
         return `
-          <article class="card template-card template-card--compact">
+          <article class="card template-card template-card--spacious">
             <button
               type="button"
               class="template-card__media"

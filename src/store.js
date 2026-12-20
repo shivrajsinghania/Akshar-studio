@@ -57,12 +57,20 @@ export function getLiveRates() {
     ...base,
     ...ov,
     notes: { ...base.notes, ...(ov.notes || {}) },
+    book: { ...base.book, ...(ov.book || {}) },
+    qbank: {
+      ...base.qbank,
+      ...(ov.qbank || {}),
+      bundles: Array.isArray(ov.qbank?.bundles) ? ov.qbank.bundles : base.qbank.bundles
+    },
     mcq: {
       ...base.mcq,
       ...(ov.mcq || {}),
       bundles: Array.isArray(ov.mcq?.bundles) ? ov.mcq.bundles : base.mcq.bundles
     },
     test: { ...base.test, ...(ov.test || {}) },
+    ppt: { ...base.ppt, ...(ov.ppt || {}) },
+    poster: { ...base.poster, ...(ov.poster || {}) },
     retainer: {
       ...base.retainer,
       ...(ov.retainer || {}),
