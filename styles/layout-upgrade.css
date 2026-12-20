@@ -1,6 +1,6 @@
 /* === Printed Press Aesthetic, Alignment Fixes, Wallpapers & Live Animations === */
 
-/* Global warm archival paper wallpaper (pure CSS — zero extra network calls) */
+/* Global warm archival paper wallpaper (scroll-friendly — zero fixed-bg repaint jank) */
 body {
   background-color: var(--paper);
   background-image:
@@ -8,15 +8,21 @@ body {
     radial-gradient(circle at 12% 8%, rgba(244, 196, 48, 0.08), transparent 36%),
     radial-gradient(circle at 88% 18%, rgba(179, 38, 30, 0.045), transparent 32%);
   background-size: 20px 20px, 100% 100%, 100% 100%;
-  background-attachment: fixed;
+  background-attachment: scroll;
 }
 
-/* Topbar alignment & zero-wrap fix */
+/* Skip painting/layout work for offscreen sections on older phones & PCs */
+#samples,
+#workbench,
+#faq {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+/* Topbar alignment & zero-wrap fix (zero blur GPU cost) */
 .topbar {
-  background: rgba(251, 247, 238, 0.94);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 1px 0 var(--rule), 0 4px 16px rgba(27, 42, 65, 0.04);
+  background: #FBF7EE;
+  box-shadow: 0 1px 0 var(--rule), 0 2px 8px rgba(27, 42, 65, 0.04);
 }
 
 .topbar__inner {
@@ -146,8 +152,6 @@ p, li, summary, label, .field__hint {
   height: 8px;
   border-radius: 50%;
   background: var(--stamp);
-  box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.55);
-  animation: livePulse 2s ease-out infinite;
   flex-shrink: 0;
 }
 
@@ -211,21 +215,50 @@ p, li, summary, label, .field__hint {
 }
 
 .hero-sheet--before {
-  animation: floatLeft 6s ease-in-out infinite;
+  transform: rotate(-1.5deg);
 }
 
 .hero-sheet--after {
-  animation: floatRight 6s ease-in-out 0.8s infinite;
-  box-shadow: 0 12px 26px rgba(27, 42, 65, 0.18);
+  transform: rotate(0.75deg);
+  box-shadow: 0 8px 18px rgba(27, 42, 65, 0.14);
 }
 
 .hero-sheet:hover {
-  transform: scale(1.03) rotate(0deg);
+  transform: scale(1.025) rotate(0deg);
   z-index: 3;
 }
 
 .hero__arrow {
-  animation: arrowNudge 2.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* Small phone (< 480px) comfort & zero overflow */
+@media (max-width: 479px) {
+  .topbar__inner {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .brand {
+    font-size: 0.98rem;
+    gap: 6px;
+  }
+  .topbar__link {
+    padding-inline: 6px;
+    font-size: 0.82rem;
+  }
+  .segmented__btn {
+    min-width: 38px;
+    padding-inline: 8px;
+    font-size: 0.8rem;
+  }
+  .hero__visual {
+    padding: 12px;
+    gap: 8px;
+  }
+  .hero__arrow {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .hero-sheet__badge {
@@ -338,9 +371,8 @@ p, li, summary, label, .field__hint {
   border-style: solid;
   border-width: 1.5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(4px);
-  box-shadow: 0 2px 8px rgba(27, 42, 65, 0.12);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 6px rgba(27, 42, 65, 0.12);
 }
 
 .ba-handle {

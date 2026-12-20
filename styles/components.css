@@ -3,8 +3,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(251, 247, 238, 0.96);
-  backdrop-filter: blur(4px);
+  background: #FBF7EE;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -1098,6 +1097,7 @@ dialog.modal::backdrop {
   background: var(--white);
   border-top: 1px solid var(--rule);
   padding: var(--s-2) var(--s-4);
+  padding-bottom: max(var(--s-2), env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--s-2);
