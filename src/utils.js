@@ -135,3 +135,20 @@ export function prefersReducedMotion() {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
+
+export function generateOrderRef() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    const bytes = new Uint8Array(4);
+    crypto.getRandomValues(bytes);
+    for (let i = 0; i < 4; i++) {
+      out += chars[bytes[i] % chars.length];
+    }
+  } else {
+    for (let i = 0; i < 4; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+    }
+  }
+  return `AS-${out}`;
+}

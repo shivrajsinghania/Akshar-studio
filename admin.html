@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Private Studio Console — Akshar Studio</title>
+  <title>Owner Admin — Akshar Studio</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,27 +19,39 @@
     <div class="container topbar__inner">
       <a class="brand" href="/">
         <img class="brand__logo" src="/assets/logo.svg" alt="" width="28" height="28">
-        <span>Akshar Studio — Private Admin</span>
+        <span>Akshar Studio — Admin / एडमिन</span>
       </a>
       <div class="topbar__actions">
-        <a class="btn btn--secondary btn--sm" href="/">← View Website</a>
-        <button type="button" id="admin-logout-btn" class="btn btn--sm" style="border:1px solid var(--rule)" hidden>Lock</button>
+        <a class="btn btn--secondary btn--sm" href="/" target="_blank" rel="noopener noreferrer">Preview on site / साइट देखें ↗</a>
+        <button type="button" id="admin-logout-btn" class="btn btn--sm" style="border:1px solid var(--rule)" hidden>Logout / लॉगआउट</button>
       </div>
     </div>
   </header>
 
   <main class="admin-wrap">
-    <!-- Visible local-only notice (EN + HI) -->
-    <div class="card" style="margin-bottom:20px;border-left:4px solid var(--ink);background:#fff">
-      <p style="margin:0 0 4px;font-weight:700">This panel works only in this browser. Real orders live in your Google Sheet.</p>
-      <p style="margin:0;color:var(--ink-soft);font-size:0.9rem">यह पैनल केवल इसी ब्राउज़र में काम करता है। असली ऑर्डर आपके Google Sheet में सेव होते हैं।</p>
-    </div>
+    <!-- Mode Banner (Local red / Live green) -->
+    <div id="admin-mode-banner" class="admin-banner admin-banner--local" hidden></div>
 
-    <!-- First-Time Create PIN Screen -->
+    <!-- LIVE MODE: Server Password Login -->
+    <section id="admin-live-login" class="card" style="max-width:440px;margin:28px auto" hidden>
+      <span class="stamp" style="margin-bottom:12px">Owner Only / केवल मालिक</span>
+      <h2>Admin Login / एडमिन लॉगिन</h2>
+      <p class="field__hint" style="margin-bottom:16px">Sign in with your owner password (verified on the server via Neon + HttpOnly cookie).</p>
+      <form id="admin-live-login-form" novalidate>
+        <div class="field">
+          <label class="field__label" for="admin-live-password">Password / पासवर्ड</label>
+          <input id="admin-live-password" class="input" type="password" autocomplete="current-password" required>
+          <div id="admin-live-login-err" class="field__error" role="alert" hidden></div>
+        </div>
+        <button type="submit" id="admin-live-login-btn" class="btn btn--primary btn--block">Sign in / लॉगिन करें</button>
+      </form>
+    </section>
+
+    <!-- LOCAL MODE: First-Time Create PIN Screen -->
     <section id="admin-setup-card" class="card" style="max-width:440px;margin:28px auto" hidden>
-      <span class="stamp" style="margin-bottom:12px">First-Time Setup</span>
-      <h2>Create your PIN</h2>
-      <p class="field__hint" style="margin-bottom:16px">Choose a private PIN (at least 6 digits). It is salted and SHA-256 hashed in this browser only — never saved in <code>config.js</code>.</p>
+      <span class="stamp" style="margin-bottom:12px">Local Mode Setup</span>
+      <h2>Create Local PIN / लोकल PIN बनाएँ</h2>
+      <p class="field__hint" style="margin-bottom:16px">Choose a private PIN (at least 6 digits). Stored salted &amp; SHA-256 hashed in this browser only.</p>
       <form id="admin-setup-form" novalidate>
         <div class="field">
           <label class="field__label" for="admin-new-pin">New PIN (min 6 digits)</label>
@@ -50,181 +62,274 @@
           <input id="admin-confirm-pin" class="input" type="password" inputmode="numeric" minlength="6" maxlength="16" required>
           <div id="admin-setup-err" class="field__error" role="alert" hidden></div>
         </div>
-        <button type="submit" class="btn btn--primary btn--block">Save PIN &amp; Open Dashboard</button>
+        <button type="submit" class="btn btn--primary btn--block">Save PIN &amp; Open Admin</button>
       </form>
     </section>
 
-    <!-- PIN Lock Screen -->
-    <section id="admin-login-card" class="card" style="max-width:420px;margin:28px auto" hidden>
-      <span class="stamp" style="margin-bottom:12px">Owner Only</span>
-      <h2>Enter Private PIN</h2>
-      <p class="field__hint" style="margin-bottom:16px">Hidden studio console. Changes apply in this browser and can be exported to <code>config.js</code>.</p>
-      <form id="admin-login-form" novalidate>
+    <!-- LOCAL MODE: PIN Unlock Screen -->
+    <section id="admin-pin-login" class="card" style="max-width:420px;margin:28px auto" hidden>
+      <span class="stamp" style="margin-bottom:12px">Local Mode</span>
+      <h2>Enter Local PIN / PIN डालें</h2>
+      <form id="admin-pin-form" novalidate>
         <div class="field">
           <label class="field__label" for="admin-pin-input">PIN</label>
-          <input id="admin-pin-input" class="input" type="password" inputmode="numeric" maxlength="16" required autofocus>
-          <div id="admin-pin-err" class="field__error" role="alert" hidden>⚠ Incorrect PIN.</div>
+          <input id="admin-pin-input" class="input" type="password" inputmode="numeric" maxlength="16" required>
+          <div id="admin-pin-err" class="field__error" role="alert" hidden></div>
         </div>
-        <button type="submit" id="admin-unlock-btn" class="btn btn--primary btn--block">Unlock Dashboard</button>
+        <button type="submit" class="btn btn--primary btn--block">Unlock / खोलें</button>
       </form>
     </section>
 
-    <!-- Main Dashboard -->
+    <!-- 5-TAB OWNER DASHBOARD -->
     <section id="admin-dashboard" hidden>
       <div class="wb-shell">
-        <div class="wb-tabs" role="tablist" style="grid-template-columns:repeat(4,1fr)">
-          <button type="button" class="wb-tab is-active" data-admin-tab="analytics">1. Visits &amp; Analytics</button>
-          <button type="button" class="wb-tab" data-admin-tab="pricing">2. Pricing Editor</button>
-          <button type="button" class="wb-tab" data-admin-tab="samples">3. Samples Manager</button>
-          <button type="button" class="wb-tab" data-admin-tab="orders">4. Orders &amp; Brand</button>
+        <div class="wb-tabs wb-tabs--5" role="tablist">
+          <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-admin-tab="contact">1. Contact &amp; UPI<br><small>संपर्क व पेमेंट</small></button>
+          <button type="button" class="wb-tab" role="tab" aria-selected="false" data-admin-tab="prices">2. Prices<br><small>रेट</small></button>
+          <button type="button" class="wb-tab" role="tab" aria-selected="false" data-admin-tab="samples">3. Samples<br><small>सैंपल</small></button>
+          <button type="button" class="wb-tab" role="tab" aria-selected="false" data-admin-tab="site">4. Site<br><small>साइट</small></button>
+          <button type="button" class="wb-tab" role="tab" aria-selected="false" data-admin-tab="security">5. Security<br><small>सुरक्षा</small></button>
         </div>
 
-        <!-- TAB 1: Analytics -->
-        <div class="wb-panel" data-admin-panel="analytics">
-          <div id="kpi-grid" class="admin-kpi-grid"></div>
-          <h3 style="margin-bottom:8px">Visits — Last 7 Days</h3>
-          <div id="visits-chart" class="bar-chart"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-            <h3 style="margin:0">Recent Activity Log</h3>
-            <div style="display:flex;gap:8px">
-              <button type="button" id="export-visits-csv" class="btn btn--secondary btn--sm">Export CSV</button>
-              <button type="button" id="clear-visits-btn" class="btn btn--sm" style="border:1px solid var(--stamp);color:var(--stamp)">Clear Log</button>
-            </div>
+        <!-- TAB 1: Contact and Payment -->
+        <div class="wb-panel" data-admin-panel="contact">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+            <h3 style="margin:0">WhatsApp Numbers / WhatsApp नंबर</h3>
+            <button type="button" id="wa-add-open-btn" class="btn btn--primary btn--sm">+ Add new / नया जोड़ें</button>
           </div>
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr><th>Time</th><th>Event</th><th>Details</th><th>Lang</th><th>Screen</th></tr>
-              </thead>
-              <tbody id="visits-tbody"></tbody>
-            </table>
-          </div>
-        </div>
+          <div id="wa-list" class="admin-list"></div>
 
-        <!-- TAB 2: Pricing Editor -->
-        <div class="wb-panel" data-admin-panel="pricing" hidden>
-          <p class="field__hint" style="margin-top:0;margin-bottom:16px">
-            Edit any rate below and click <strong>Save Live Rates</strong>. Changes take effect immediately in this browser; click <strong>Download Updated config.js</strong> in Tab 4 to deploy globally.
-          </p>
-          <form id="admin-rates-form">
+          <form id="wa-editor-form" class="card" style="background:var(--paper);margin-bottom:24px" hidden novalidate>
+            <h4 id="wa-editor-title" style="margin-top:0">Add WhatsApp Number</h4>
+            <input type="hidden" name="editId" value="">
             <div class="form-grid form-grid--2">
-              <div class="field"><label class="field__label">Minimum Order (₹)</label><input name="minimumOrder" class="input" type="number" required></div>
-              <div class="field"><label class="field__label">Notes Clean (₹ / page)</label><input name="notesClean" class="input" type="number" required></div>
-              <div class="field"><label class="field__label">Notes Heavy Maths/Diagrams (₹ / page)</label><input name="notesHeavy" class="input" type="number" required></div>
-              <div class="field"><label class="field__label">Book from Scratch Clean / Heavy (₹ / page)</label>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                  <input name="bookClean" class="input" type="number" placeholder="Clean" required>
-                  <input name="bookHeavy" class="input" type="number" placeholder="Heavy" required>
-                </div>
+              <div class="field">
+                <label class="field__label">Label / नाम</label>
+                <input name="label" class="input" maxlength="60" placeholder="e.g. Main Office" required>
               </div>
-              <div class="field"><label class="field__label">Urgent Notes &amp; Book Fee (+₹ / page)</label><input name="urgentNotes" class="input" type="number" required></div>
-              <div class="field"><label class="field__label">Urgent Flat Fee (MCQ / Test / PPT / QBank, ₹)</label><input name="urgentFlat" class="input" type="number" required></div>
-              <div class="field"><label class="field__label">Custom QBank 100 / 200 / 500 Qs (₹)</label>
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-                  <input name="qbank100" class="input" type="number" placeholder="100Q" required>
-                  <input name="qbank200" class="input" type="number" placeholder="200Q" required>
-                  <input name="qbank500" class="input" type="number" placeholder="500Q" required>
+              <div class="field">
+                <label class="field__label">WhatsApp Number (12 digits, starts with 91)</label>
+                <input name="value" class="input" inputmode="numeric" maxlength="12" placeholder="919876543210" required>
+              </div>
+            </div>
+            <div id="wa-form-err" class="field__error" role="alert" hidden></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button type="submit" id="wa-save-btn" class="btn btn--primary btn--sm">Save / सेव करें</button>
+              <button type="button" id="wa-cancel-btn" class="btn btn--secondary btn--sm">Cancel</button>
+            </div>
+          </form>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:24px 0 12px">
+            <h3 style="margin:0">UPI Accounts / UPI खाते</h3>
+            <button type="button" id="upi-add-open-btn" class="btn btn--primary btn--sm">+ Add new / नया जोड़ें</button>
+          </div>
+          <div id="upi-list" class="admin-list"></div>
+
+          <form id="upi-editor-form" class="card" style="background:var(--paper);margin-bottom:24px" hidden novalidate>
+            <h4 id="upi-editor-title" style="margin-top:0">Add UPI Account</h4>
+            <input type="hidden" name="editId" value="">
+            <div class="form-grid form-grid--2">
+              <div class="field">
+                <label class="field__label">Label / नाम</label>
+                <input name="label" class="input" maxlength="60" placeholder="e.g. Primary GPay" required>
+              </div>
+              <div class="field">
+                <label class="field__label">UPI ID</label>
+                <input name="upiId" class="input" placeholder="yourname@okaxis" required>
+              </div>
+              <div class="field">
+                <label class="field__label">Payee Name / प्राप्तकर्ता का नाम</label>
+                <input name="payeeName" class="input" maxlength="60" placeholder="Akshar Studio" required>
+              </div>
+              <div class="field">
+                <label class="field__label">QR Image (PNG/JPEG/WebP, auto-compressed ≤ 150 KB)</label>
+                <input name="qrFile" id="upi-qr-file" class="input" type="file" accept="image/png,image/jpeg,image/webp">
+              </div>
+            </div>
+            <div id="upi-qr-preview-wrap" style="margin-bottom:10px" hidden>
+              <img id="upi-qr-preview-img" class="admin-qr-preview" alt="QR preview">
+              <button type="button" id="upi-qr-clear-btn" class="btn btn--secondary btn--sm" style="margin-left:8px">Remove QR</button>
+            </div>
+            <div id="upi-form-err" class="field__error" role="alert" hidden></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button type="submit" id="upi-save-btn" class="btn btn--primary btn--sm">Save / सेव करें</button>
+              <button type="button" id="upi-cancel-btn" class="btn btn--secondary btn--sm">Cancel</button>
+            </div>
+          </form>
+
+          <h3 style="margin:24px 0 12px">Owner Info / संचालक की जानकारी</h3>
+          <form id="owner-form" class="card" style="background:var(--paper)" novalidate>
+            <div class="form-grid form-grid--2">
+              <div class="field"><label class="field__label">Owner Name / नाम</label><input name="name" class="input" maxlength="80" placeholder="Shown above FAQ if filled"></div>
+              <div class="field"><label class="field__label">City / शहर</label><input name="city" class="input" maxlength="80" placeholder="e.g. Patna"></div>
+              <div class="field"><label class="field__label">Display Phone (optional)</label><input name="phone" class="input" maxlength="30" placeholder="+91 ..."></div>
+              <div class="field"><label class="field__label">Tagline (Hindi)</label><input name="tagHi" class="input" maxlength="200"></div>
+              <div class="field"><label class="field__label">Tagline (English)</label><input name="tagEn" class="input" maxlength="200"></div>
+            </div>
+            <div id="owner-form-err" class="field__error" role="alert" hidden></div>
+            <button type="submit" id="owner-save-btn" class="btn btn--primary btn--sm">Save Owner Info / सेव करें</button>
+          </form>
+        </div>
+
+        <!-- TAB 2: Prices -->
+        <div class="wb-panel" data-admin-panel="prices" hidden>
+          <h3>Core Service Prices / मुख्य सेवाओं के रेट</h3>
+          <form id="rates-form" novalidate>
+            <div class="form-grid form-grid--2">
+              <div class="field"><label class="field__label">Minimum Order (₹)</label><input name="minimumOrder" class="input" type="number" min="0" max="100000" required></div>
+              <div class="field"><label class="field__label">Notes Clean (₹ / page)</label><input name="notesClean" class="input" type="number" min="0" max="100000" required></div>
+              <div class="field"><label class="field__label">Notes Heavy Maths/Diagrams (₹ / page)</label><input name="notesHeavy" class="input" type="number" min="0" max="100000" required></div>
+              <div class="field"><label class="field__label">Test Paper (₹ / page)</label><input name="testPerPage" class="input" type="number" min="0" max="100000" required></div>
+              <div class="field"><label class="field__label">Test Paper Min / 4-Page Cap (₹)</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <input name="testMin" class="input" type="number" min="0" max="100000" placeholder="Min" required>
+                  <input name="testMax4" class="input" type="number" min="0" max="100000" placeholder="4p Cap" required>
                 </div>
               </div>
               <div class="field"><label class="field__label">MCQ Bundle 100 / 150 / 200 Qs (₹)</label>
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-                  <input name="mcq100" class="input" type="number" placeholder="100Q" required>
-                  <input name="mcq150" class="input" type="number" placeholder="150Q" required>
-                  <input name="mcq200" class="input" type="number" placeholder="200Q" required>
+                  <input name="mcq100" class="input" type="number" min="0" max="100000" required>
+                  <input name="mcq150" class="input" type="number" min="0" max="100000" required>
+                  <input name="mcq200" class="input" type="number" min="0" max="100000" required>
                 </div>
               </div>
-              <div class="field"><label class="field__label">MCQ Overflow &gt;200 (₹ / Q)</label><input name="mcqOverflow" class="input" type="number" step="0.1" required></div>
-              <div class="field"><label class="field__label">Test Paper (₹ / page)</label><input name="testPerPage" class="input" type="number" required></div>
-              <div class="field"><label class="field__label">Presentation / PPT (₹ / slide)</label><input name="pptPerSlide" class="input" type="number" required></div>
-              <div class="field"><label class="field__label">Poster / Banner (₹ / design)</label><input name="posterPerDesign" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">MCQ Overflow &gt;200 (₹ / Q)</label><input name="mcqOverflow" class="input" type="number" step="0.1" min="0" max="100000" required></div>
               <div class="field"><label class="field__label">Monthly Partner 40p / 60p / 80p (₹)</label>
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-                  <input name="ret40" class="input" type="number" placeholder="40p" required>
-                  <input name="ret60" class="input" type="number" placeholder="60p" required>
-                  <input name="ret80" class="input" type="number" placeholder="80p" required>
+                  <input name="ret40" class="input" type="number" min="0" max="100000" required>
+                  <input name="ret60" class="input" type="number" min="0" max="100000" required>
+                  <input name="ret80" class="input" type="number" min="0" max="100000" required>
                 </div>
               </div>
-              <div class="field"><label class="field__label">Monthly Extra Page (&gt;80p, ₹ / page)</label><input name="retExtra" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">Monthly Extra Page (&gt;80p, ₹ / page)</label><input name="retExtra" class="input" type="number" min="0" max="100000" required></div>
+              <div class="field"><label class="field__label">Urgent Fees: Notes (+₹/p) / MCQ (+₹) / Test (+₹)</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+                  <input name="urgentNotes" class="input" type="number" min="0" max="100000" required>
+                  <input name="urgentMcq" class="input" type="number" min="0" max="100000" required>
+                  <input name="urgentTest" class="input" type="number" min="0" max="100000" required>
+                </div>
+              </div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px">
-              <button type="submit" class="btn btn--primary">Save Live Rates</button>
-              <button type="button" id="reset-rates-btn" class="btn btn--secondary">Reset to Default</button>
+
+            <!-- Live estimate preview -->
+            <div class="card" style="background:var(--paper);margin:12px 0 16px">
+              <strong style="display:block;margin-bottom:6px">Live Estimate Preview / लाइव रेट प्रीव्यू</strong>
+              <div id="rates-live-preview" class="field__hint" style="margin:0;color:var(--ink)"></div>
             </div>
+
+            <div id="rates-form-err" class="field__error" role="alert" hidden></div>
+            <button type="submit" id="rates-save-btn" class="btn btn--primary">Save Prices / रेट सेव करें</button>
           </form>
         </div>
 
-        <!-- TAB 3: Samples Manager -->
+        <!-- TAB 3: Samples -->
         <div class="wb-panel" data-admin-panel="samples" hidden>
-          <h3>Current Samples on Website</h3>
-          <div id="admin-samples-list" class="gallery-grid--compact" style="margin-bottom:28px"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+            <h3 style="margin:0">Samples / सैंपल (max 12)</h3>
+            <button type="button" id="sample-add-open-btn" class="btn btn--primary btn--sm">+ Add sample / नया सैंपल</button>
+          </div>
+          <div id="samples-list" class="admin-list"></div>
 
-          <h3>Add New Sample</h3>
-          <form id="admin-add-sample-form" class="card" style="background:var(--paper)">
+          <form id="sample-editor-form" class="card" style="background:var(--paper)" hidden novalidate>
+            <h4 id="sample-editor-title" style="margin-top:0">Add / Edit Sample</h4>
+            <input type="hidden" name="editIndex" value="-1">
             <div class="form-grid form-grid--2">
-              <div class="field"><label class="field__label">Title (Hindi)</label><input name="titleHi" class="input" required placeholder="जैसे: कक्षा 12 रसायन नोट्स"></div>
-              <div class="field"><label class="field__label">Title (English)</label><input name="titleEn" class="input" required placeholder="e.g. Class 12 Chemistry Notes"></div>
-              <div class="field"><label class="field__label">Description (Hindi)</label><input name="descHi" class="input" required></div>
-              <div class="field"><label class="field__label">Description (English)</label><input name="descEn" class="input" required></div>
-              <div class="field"><label class="field__label">Before Image (Upload from PC)</label><input name="beforeFile" type="file" accept="image/*" class="input" required></div>
-              <div class="field"><label class="field__label">After Image (Upload from PC)</label><input name="afterFile" type="file" accept="image/*" class="input" required></div>
+              <div class="field"><label class="field__label">ID (lowercase a-z, 0-9, hyphens)</label><input name="id" class="input" placeholder="maths10-booklet" required></div>
+              <div class="field"><label class="field__label">Tags (comma-separated: hi, en, bilingual)</label><input name="tags" class="input" value="hi" required></div>
+              <div class="field"><label class="field__label">Title (Hindi)</label><input name="titleHi" class="input" maxlength="300" required></div>
+              <div class="field"><label class="field__label">Title (English)</label><input name="titleEn" class="input" maxlength="300" required></div>
+              <div class="field"><label class="field__label">Description (Hindi)</label><input name="descHi" class="input" maxlength="300"></div>
+              <div class="field"><label class="field__label">Description (English)</label><input name="descEn" class="input" maxlength="300"></div>
             </div>
             <div class="field">
-              <label class="field__label">Language Tag</label>
-              <select name="tag" class="select" style="max-width:240px">
-                <option value="hi">Hindi</option>
-                <option value="en">English</option>
-                <option value="bilingual">Bilingual</option>
-              </select>
+              <label class="field__label">Thumb Path (starts with /assets/ or https://)</label>
+              <input name="thumb" class="input" placeholder="/assets/samples/maths10-booklet/thumb.jpg" required>
             </div>
-            <button type="submit" class="btn btn--primary">Add Sample to Website</button>
+            <div class="form-grid form-grid--2">
+              <div class="field">
+                <label class="field__label">Finished Page Paths (1 per line, max 12)</label>
+                <textarea name="pages" class="textarea" rows="4" placeholder="/assets/samples/maths10-booklet/page-1.jpg" required></textarea>
+              </div>
+              <div class="field">
+                <label class="field__label">Before Page Paths (optional, 1 per line)</label>
+                <textarea name="before" class="textarea" rows="4" placeholder="/assets/samples/maths10-booklet/before-1.jpg"></textarea>
+              </div>
+            </div>
+            <div id="sample-editor-thumbs" class="admin-sample-thumbs"></div>
+            <div id="sample-form-err" class="field__error" role="alert" hidden></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button type="submit" id="sample-save-btn" class="btn btn--primary btn--sm">Save Sample / सेव करें</button>
+              <button type="button" id="sample-cancel-btn" class="btn btn--secondary btn--sm">Cancel</button>
+            </div>
           </form>
         </div>
 
-        <!-- TAB 4: Orders & Brand Settings -->
-        <div class="wb-panel" data-admin-panel="orders" hidden>
-          <h3>Recent Orders (Local Browser Mirror)</h3>
-          <p class="field__hint" style="margin-top:0">Real orders live in your Google Sheet. This table only mirrors orders placed from this browser.</p>
-          <div class="admin-table-wrap" style="margin-bottom:28px">
+        <!-- TAB 4: Site -->
+        <div class="wb-panel" data-admin-panel="site" hidden>
+          <h3>Feature Toggles / साइट विकल्प</h3>
+          <form id="features-form" class="card" style="background:var(--paper);margin-bottom:24px">
+            <label class="urgent-toggle-row" style="margin-bottom:10px">
+              <input type="checkbox" name="statusLookup">
+              <span><strong>Show Order Status Tab / ऑर्डर स्टेटस टैब दिखाएँ</strong><br><small>Turn on once a backend for order tracking is live.</small></span>
+            </label>
+            <label class="urgent-toggle-row" style="margin-bottom:14px">
+              <input type="checkbox" name="formUpload">
+              <span><strong>Form Upload Flag</strong><br><small>Keep off for WhatsApp-first ordering.</small></span>
+            </label>
+            <button type="submit" id="features-save-btn" class="btn btn--primary btn--sm">Save Toggles / सेव करें</button>
+          </form>
+
+          <h3>Reset a Setting to Default / डिफ़ॉल्ट पर रीसेट करें</h3>
+          <div class="card" style="background:var(--paper);margin-bottom:24px">
+            <p class="field__hint" style="margin-top:0">Deleting an override falls back to the value in <code>config.js</code>.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+              <select id="reset-key-select" class="select" style="max-width:280px">
+                <option value="contact.whatsappNumbers">WhatsApp Numbers</option>
+                <option value="payment.upiAccounts">UPI Accounts</option>
+                <option value="owner">Owner Info</option>
+                <option value="rates">Prices (Rates)</option>
+                <option value="samples">Samples</option>
+                <option value="features">Feature Toggles</option>
+              </select>
+              <button type="button" id="reset-key-btn" class="btn btn--secondary btn--sm" style="border-color:var(--stamp);color:var(--stamp)">Reset to Default</button>
+            </div>
+          </div>
+
+          <h3>Export Backup / config.js डाउनलोड</h3>
+          <div class="card" style="background:var(--paper)">
+            <p class="field__hint" style="margin-top:0">Export current merged settings as a ready-to-deploy <code>config.js</code> file.</p>
+            <button type="button" id="download-config-btn" class="btn btn--secondary btn--sm">Download config.js</button>
+          </div>
+        </div>
+
+        <!-- TAB 5: Security -->
+        <div class="wb-panel" data-admin-panel="security" hidden>
+          <h3>Environment Status / सर्वर सेटिंग्स</h3>
+          <p class="field__hint" style="margin-top:0">Shows only whether each Vercel environment variable is configured. Secret values are never displayed.</p>
+          <div id="admin-env-grid" class="admin-env-grid"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0">Recent Audit Log (Last 20) / ऑडिट लॉग</h3>
+            <button type="button" id="audit-refresh-btn" class="btn btn--secondary btn--sm">Refresh</button>
+          </div>
+          <div class="admin-table-wrap" style="margin-bottom:20px">
             <table class="admin-table">
               <thead>
-                <tr><th>Code</th><th>Customer</th><th>Job</th><th>Amount (₹)</th><th>Status</th><th>Preview URL</th><th>Save</th></tr>
+                <tr><th>Time</th><th>Action</th><th>Key</th><th>IP Hash</th><th>Detail</th></tr>
               </thead>
-              <tbody id="admin-orders-tbody"></tbody>
+              <tbody id="audit-tbody">
+                <tr><td colspan="5">No audit entries available.</td></tr>
+              </tbody>
             </table>
           </div>
 
-          <h3>Brand, Contact &amp; Owner Settings</h3>
-          <form id="admin-brand-form" class="card" style="background:var(--paper);margin-bottom:24px">
-            <div class="form-grid form-grid--2">
-              <div class="field"><label class="field__label">Brand Name (English)</label><input name="nameEn" class="input" required></div>
-              <div class="field"><label class="field__label">Brand Name (Hindi)</label><input name="nameHi" class="input" required></div>
-              <div class="field"><label class="field__label">WhatsApp Number (12 digits starting with 91)</label><input name="whatsappNumber" class="input" placeholder="919876543210"></div>
-              <div class="field"><label class="field__label">UPI ID</label><input name="upiId" class="input" placeholder="yourname@okaxis"></div>
-              <div class="field"><label class="field__label">Apps Script Orders Endpoint URL</label><input name="ordersEndpoint" class="input" placeholder="Paste deployed Web App URL"></div>
-              <div class="field"><label class="field__label">Owner Name (optional)</label><input name="ownerName" class="input" placeholder="Shown above FAQ if filled"></div>
-              <div class="field"><label class="field__label">Owner City (optional)</label><input name="ownerCity" class="input" placeholder="e.g. Patna"></div>
-              <div class="field"><label class="field__label">Owner Phone (optional)</label><input name="ownerPhone" class="input" placeholder="+91 ..."></div>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:12px">
-              <button type="submit" class="btn btn--primary">Save Brand Settings</button>
-              <button type="button" id="download-config-btn" class="btn btn--secondary">Download Updated config.js</button>
-            </div>
-          </form>
-
-          <h3>Change Local Browser PIN</h3>
-          <form id="admin-change-pin-form" class="card" style="background:var(--paper)">
-            <div class="form-grid form-grid--2">
-              <div class="field"><label class="field__label">New PIN (min 6 digits)</label><input name="newPin" class="input" type="password" inputmode="numeric" minlength="6" maxlength="16" required></div>
-              <div class="field"><label class="field__label">Confirm New PIN</label><input name="confirmPin" class="input" type="password" inputmode="numeric" minlength="6" maxlength="16" required></div>
-            </div>
-            <button type="submit" class="btn btn--secondary">Update Local PIN</button>
-          </form>
+          <button type="button" id="security-logout-btn" class="btn btn--secondary" style="border-color:var(--stamp);color:var(--stamp)">Logout / लॉगआउट करें</button>
         </div>
       </div>
     </section>
   </main>
 
   <div id="app-toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="/src/admin.js"></script>
+  <script type="module" src="/src/admin-live.js"></script>
 </body>
 </html>

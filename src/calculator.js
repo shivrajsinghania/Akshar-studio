@@ -396,5 +396,5 @@ export function initCalculator(onApplyToOrder) {
   onLangChange(render);
   render();
 
-  return { setService };
+  return { setService, refresh: render };
 }

@@ -1,14 +1,10 @@
-import { BRAND_CONFIG, RATES, SAMPLES, TEMPLATES } from "../config.js";
+import { getMergedSettings } from "./settings.js";
 import { safeStorage } from "./utils.js";
 
 const OVERRIDES_KEY = "akshar_admin_overrides_v1";
 const VISITS_KEY = "akshar_visits_log_v1";
 const ORDERS_KEY = "akshar_local_orders_v1";
 const SEQ_KEY = "akshar_local_order_seq";
-
-function deepClone(obj) {
-  return JSON.parse(JSON.stringify(obj));
-}
 
 function readJson(key, fallback) {
   const raw = safeStorage.get(key);
@@ -31,72 +27,35 @@ export function saveOverrides(partial) {
   return next;
 }
 
+export function deleteOverrideKey(key) {
+  const current = getOverrides();
+  delete current[key];
+  safeStorage.set(OVERRIDES_KEY, JSON.stringify(current));
+  return current;
+}
+
 export function resetOverrides() {
   safeStorage.remove(OVERRIDES_KEY);
 }
 
 export function getLiveBrand() {
-  const base = deepClone(BRAND_CONFIG);
-  const ov = getOverrides().brand;
-  if (!ov) return base;
-  const merged = {
-    ...base,
-    ...ov,
-    name: { ...base.name, ...(ov.name || {}) },
-    owner: {
-      ...(base.owner || {}),
-      ...(ov.owner || {}),
-      tagline: { ...(base.owner?.tagline || {}), ...(ov.owner?.tagline || {}) }
-    },
-    upi: { ...base.upi, ...(ov.upi || {}) },
-    backend: { ...base.backend, ...(ov.backend || {}) }
-  };
-  delete merged.admin;
-  return merged;
+  return getMergedSettings().brand;
 }
 
 export function getLiveRates() {
-  const base = deepClone(RATES);
-  const ov = getOverrides().rates;
-  if (!ov) return base;
-  return {
-    ...base,
-    ...ov,
-    notes: { ...base.notes, ...(ov.notes || {}) },
-    book: { ...base.book, ...(ov.book || {}) },
-    qbank: {
-      ...base.qbank,
-      ...(ov.qbank || {}),
-      bundles: Array.isArray(ov.qbank?.bundles) ? ov.qbank.bundles : base.qbank.bundles
-    },
-    mcq: {
-      ...base.mcq,
-      ...(ov.mcq || {}),
-      bundles: Array.isArray(ov.mcq?.bundles) ? ov.mcq.bundles : base.mcq.bundles
-    },
-    test: { ...base.test, ...(ov.test || {}) },
-    ppt: { ...base.ppt, ...(ov.ppt || {}) },
-    poster: { ...base.poster, ...(ov.poster || {}) },
-    retainer: {
-      ...base.retainer,
-      ...(ov.retainer || {}),
-      tiers: Array.isArray(ov.retainer?.tiers) ? ov.retainer.tiers : base.retainer.tiers
-    },
-    urgent: { ...base.urgent, ...(ov.urgent || {}) },
-    limits: { ...base.limits, ...(ov.limits || {}) }
-  };
+  return getMergedSettings().rates;
 }
 
 export function getLiveSamples() {
-  const ov = getOverrides().samples;
-  if (Array.isArray(ov) && ov.length > 0) return deepClone(ov);
-  return deepClone(SAMPLES);
+  return getMergedSettings().samples;
 }
 
 export function getLiveTemplates() {
-  const samples = getLiveSamples();
-  const ids = samples.map((s) => s.id);
-  return ids.length ? ids : [...TEMPLATES];
+  return getMergedSettings().templates;
+}
+
+export function getLiveFeatures() {
+  return getMergedSettings().features;
 }
 
 /** Lightweight privacy-friendly visit & event tracking (local + optional Apps Script) */
@@ -137,7 +96,7 @@ export function clearVisitLog() {
   safeStorage.remove(VISITS_KEY);
 }
 
-/** Local orders mirror so admin panel & order lookup work immediately even before Apps Script deploy */
+/** Local orders mirror so admin panel & order lookup work immediately */
 export function getLocalOrders() {
   return readJson(ORDERS_KEY, []);
 }

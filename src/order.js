@@ -1,4 +1,3 @@
-import { SUBJECT_SUGGESTIONS } from "../config.js";
 import {
   getLiveBrand,
   getLiveRates,
@@ -10,170 +9,165 @@ import { t, pickLang, getLang, onLangChange } from "./i18n.js";
 import {
   estimate,
   formatEstimateRange,
-  getQtyLabelKey,
   getDefaultQty,
   getUrgentLabelText,
   SERVICE_LABEL_KEYS
 } from "./calculator.js";
 import {
-  normalizeIndianPhone,
   buildWhatsappUrl,
   safeStorage,
   copyToClipboard,
   showToast,
-  escapeHtml
+  escapeHtml,
+  generateOrderRef
 } from "./utils.js";
 
-const DRAFT_KEY = "akshar_order_draft";
-const LAST_CODE_KEY = "akshar_last_code";
+const DRAFT_KEY = "akshar_order_draft_v2";
+
+const QUICK_QTY_MAP = {
+  notes: [5, 10, 20, 50],
+  mcq: [100, 150, 200],
+  test: [2, 4, 6, 10],
+  retainer: [40, 60, 80]
+};
+
+const UNSURE_RANGE_MAP = {
+  notes: [5, 20],
+  mcq: [100, 200],
+  test: [2, 6],
+  retainer: [40, 80]
+};
 
 export function initOrderForm(onSwitchWorkbenchTab) {
   const form = document.getElementById("order-form");
   if (!form) return null;
 
-  const step1El = document.getElementById("order-step-1");
-  const step2El = document.getElementById("order-step-2");
-  const stepInd1 = document.getElementById("order-ind-1");
-  const stepInd2 = document.getElementById("order-ind-2");
-  const continueBtn = document.getElementById("ord-continue-btn");
-  const backBtn = document.getElementById("ord-back-btn");
-
-  const templateSelect = document.getElementById("ord-template");
-  const subjectList = document.getElementById("subject-datalist");
-  const materialToggleWrap = document.getElementById("ord-material-wrap");
-  const fileGroup = document.getElementById("ord-file-group");
-  const fileInput = document.getElementById("ord-files");
-  const qtyInput = document.getElementById("ord-qty");
   const qtyField = document.getElementById("ord-qty-field");
-  const qtyLabel = document.getElementById("ord-qty-label");
-  const complexityWrap = document.getElementById("ord-complexity-wrap");
-  const urgentLabelEl = document.getElementById("ord-urgent-label");
+  const qtyInput = document.getElementById("ord-qty");
+  const qtyDecBtn = document.getElementById("ord-qty-dec");
+  const qtyIncBtn = document.getElementById("ord-qty-inc");
+  const qtyChipsEl = document.getElementById("ord-qty-chips");
+  const qtyUnsureBtn = document.getElementById("ord-qty-unsure");
+  const qtyUnitHint = document.getElementById("ord-qty-unit-hint");
+  const urgentCheckbox = document.getElementById("ord-urgent");
+  const urgentFeeEl = document.getElementById("ord-urgent-fee");
   const summaryEst = document.getElementById("ord-summary-estimate");
   const summaryMeta = document.getElementById("ord-summary-meta");
-  const submitWaBtn = document.getElementById("ord-submit-wa-btn");
-  const submitBtn = document.getElementById("ord-submit-btn");
-  const errorBanner = document.getElementById("ord-network-error");
   const successCard = document.getElementById("order-success-card");
 
-  let submitMode = "whatsapp";
-  let isSubmitting = false;
+  let qtyUnsure = false;
+  let selectedTemplateTitle = "";
 
-  function populateDynamicOptions() {
-    const brand = getLiveBrand();
-    const samples = getLiveSamples();
-    const currentTpl = templateSelect.value || "unsure";
-    const tplOptions = [
-      `<option value="unsure">${t("templateUnsure")}</option>`,
-      ...samples.map((s) => `<option value="${s.id}">${pickLang(s.title)}</option>`)
-    ];
-    templateSelect.innerHTML = tplOptions.join("");
-    templateSelect.value = currentTpl;
+  function getUnitText(service) {
+    if (service === "mcq" || service === "qbank") return t("qtyUnitQuestions");
+    return t("qtyUnitPages");
+  }
 
-    const subjects = SUBJECT_SUGGESTIONS[getLang()] || SUBJECT_SUGGESTIONS.hi;
-    subjectList.innerHTML = subjects.map((s) => `<option value="${s}"></option>`).join("");
-
-    if (!brand.features.formUpload && materialToggleWrap) {
-      const uploadRadio = form.querySelector('input[name="materialMode"][value="upload"]');
-      if (uploadRadio) {
-        const label = uploadRadio.closest("label");
-        if (label) label.hidden = true;
-      }
-      if (fileGroup) fileGroup.hidden = true;
-    }
+  function getStepSize(service) {
+    if (service === "mcq") return 25;
+    if (service === "retainer") return 10;
+    return 1;
   }
 
   function getFormState() {
     const fd = new FormData(form);
     const classes = form.querySelectorAll('input[name="classes"]:checked');
     return {
-      director: String(fd.get("director") || "").trim(),
       coaching: String(fd.get("coaching") || "").trim(),
-      phoneRaw: String(fd.get("phone") || "").trim(),
-      board: String(fd.get("board") || "Bihar Board"),
-      classes: Array.from(classes).map((el) => el.value),
-      subject: String(fd.get("subject") || "").trim(),
-      medium: String(fd.get("medium") || "hi"),
       service: String(fd.get("service") || "notes"),
       qty: String(fd.get("qty") || "").trim(),
-      complexity: String(fd.get("complexity") || "unsure"),
-      template: String(fd.get("template") || "unsure"),
-      speed: String(fd.get("speed") || "standard"),
-      materialMode: String(fd.get("materialMode") || "whatsapp"),
+      qtyUnsure,
+      director: String(fd.get("director") || "").trim(),
+      board: String(fd.get("board") || "Bihar Board"),
+      medium: String(fd.get("medium") || "hi"),
+      classes: Array.from(classes).map((el) => el.value),
+      urgent: Boolean(urgentCheckbox?.checked),
       notes: String(fd.get("notes") || "").trim(),
-      consent: form.querySelector('input[name="consent"]')?.checked || false,
       website: String(fd.get("website") || "").trim()
     };
   }
 
-  function updateEstimateBar() {
+  function renderQuickQtyChips(service, currentQty) {
+    if (!qtyChipsEl) return;
+    const preset = QUICK_QTY_MAP[service] || QUICK_QTY_MAP.notes;
+    qtyChipsEl.innerHTML = preset
+      .map((val) => {
+        const active = !qtyUnsure && Number(currentQty) === val;
+        return `<button type="button" class="chip qty-quick-chip" data-quick-qty="${val}" aria-pressed="${active}">${val}</button>`;
+      })
+      .join("");
+
+    if (qtyUnsureBtn) {
+      qtyUnsureBtn.setAttribute("aria-pressed", String(qtyUnsure));
+      qtyUnsureBtn.classList.toggle("is-active", qtyUnsure);
+    }
+    if (qtyInput) {
+      qtyInput.disabled = qtyUnsure;
+      qtyInput.style.opacity = qtyUnsure ? "0.5" : "1";
+    }
+    if (qtyDecBtn) qtyDecBtn.disabled = qtyUnsure;
+    if (qtyIncBtn) qtyIncBtn.disabled = qtyUnsure;
+  }
+
+  function computeEstimate(st, liveRates) {
+    if (st.service === "custom") {
+      return { custom: true, valid: true, min: 0, max: 0 };
+    }
+    const speed = st.urgent ? "urgent" : "standard";
+    if (st.qtyUnsure) {
+      const [loQty, hiQty] = UNSURE_RANGE_MAP[st.service] || [5, 20];
+      const loRes = estimate({ service: st.service, qty: loQty, complexity: "clean", speed }, liveRates);
+      const hiRes = estimate(
+        { service: st.service, qty: hiQty, complexity: st.service === "notes" ? "heavy" : "clean", speed },
+        liveRates
+      );
+      if (loRes.valid && hiRes.valid) {
+        return { valid: true, min: loRes.min, max: hiRes.max, unsure: true };
+      }
+      return { valid: false, unsure: true };
+    }
+    return estimate(
+      {
+        service: st.service,
+        qty: st.qty,
+        complexity: st.service === "notes" ? "unsure" : "clean",
+        speed
+      },
+      liveRates
+    );
+  }
+
+  function updateEstimateCard() {
     const st = getFormState();
-    const brand = getLiveBrand();
     const liveRates = getLiveRates();
     const isCustom = st.service === "custom";
 
     if (qtyField) qtyField.hidden = isCustom;
-    qtyLabel.textContent = t(getQtyLabelKey(st.service));
-
-    if (complexityWrap) {
-      complexityWrap.hidden = isCustom || (st.service !== "notes" && st.service !== "book");
-    }
-    if (urgentLabelEl) {
-      urgentLabelEl.textContent = getUrgentLabelText(st.service, liveRates);
-    }
-    if (fileGroup) {
-      fileGroup.hidden = !(brand.features.formUpload && st.materialMode === "upload");
+    if (qtyUnitHint) qtyUnitHint.textContent = `(${getUnitText(st.service)})`;
+    if (urgentFeeEl) {
+      urgentFeeEl.textContent = `(${getUrgentLabelText(st.service, liveRates)})`;
     }
 
+    renderQuickQtyChips(st.service, st.qty);
+
+    const srvLabel = t(SERVICE_LABEL_KEYS[st.service] || "serviceNotes");
     if (isCustom) {
-      summaryEst.textContent = getLang() === "en" ? "Custom quote" : "कस्टम रेट";
-      if (summaryMeta) {
-        summaryMeta.textContent = t("serviceCustomMeta");
-      }
+      if (summaryEst) summaryEst.textContent = getLang() === "en" ? "Custom quote" : "कस्टम रेट";
+      if (summaryMeta) summaryMeta.textContent = t("serviceCustomMeta");
       return;
     }
 
-    const res = estimate(st, liveRates);
-    summaryEst.textContent = res.valid ? formatEstimateRange(res) : "—";
-    if (summaryMeta) {
-      const srvName = t(SERVICE_LABEL_KEYS[st.service] || "serviceNotes");
-      const speedTxt = st.speed === "urgent" ? "12h" : "24h";
-      summaryMeta.textContent = `${srvName} · ${st.qty || "—"} · ${speedTxt}`;
+    const res = computeEstimate(st, liveRates);
+    if (summaryEst) {
+      summaryEst.textContent = res.valid ? formatEstimateRange(res) : "—";
     }
-  }
-
-  function saveDraft() {
-    const st = getFormState();
-    delete st.website;
-    safeStorage.set(DRAFT_KEY, JSON.stringify(st), true);
-  }
-
-  function restoreDraft() {
-    const raw = safeStorage.get(DRAFT_KEY, true);
-    if (!raw) return;
-    try {
-      const d = JSON.parse(raw);
-      if (d.director) form.elements.director.value = d.director;
-      if (d.coaching) form.elements.coaching.value = d.coaching;
-      if (d.phoneRaw) form.elements.phone.value = d.phoneRaw;
-      if (d.board) form.elements.board.value = d.board;
-      if (d.subject) form.elements.subject.value = d.subject;
-      if (d.qty) form.elements.qty.value = d.qty;
-      if (d.notes) form.elements.notes.value = d.notes;
-      if (d.template) form.elements.template.value = d.template;
-
-      ["medium", "service", "complexity", "speed", "materialMode"].forEach((name) => {
-        if (!d[name]) return;
-        const radio = form.querySelector(`input[name="${name}"][value="${d[name]}"]`);
-        if (radio) radio.checked = true;
-      });
-
-      if (Array.isArray(d.classes)) {
-        form.querySelectorAll('input[name="classes"]').forEach((cb) => {
-          cb.checked = d.classes.includes(cb.value);
-        });
+    if (summaryMeta) {
+      const speedTxt = st.urgent ? "12h" : "24h";
+      if (st.qtyUnsure) {
+        summaryMeta.textContent = `${srvLabel} · ${t("qtyNotSure")} · ${speedTxt}`;
+      } else {
+        summaryMeta.textContent = `${srvLabel} · ${st.qty || "—"} ${getUnitText(st.service)} · ${speedTxt}`;
       }
-    } catch {
-      // Ignore corrupt draft.
     }
   }
 
@@ -189,353 +183,295 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     }
   }
 
-  function validateStep1(st) {
-    let ok = true;
-    const phone = normalizeIndianPhone(st.phoneRaw);
-
-    if (st.director.length < 2 || st.director.length > 60) {
-      setFieldError("err-director", t("errDirector"));
-      ok = false;
-    } else setFieldError("err-director", "");
-
-    if (!phone) {
-      setFieldError("err-phone", t("errPhone"));
-      ok = false;
-    } else setFieldError("err-phone", "");
-
-    if (st.coaching.length < 2 || st.coaching.length > 80) {
-      setFieldError("err-coaching", t("errCoaching"));
-      ok = false;
-    } else setFieldError("err-coaching", "");
-
-    return { ok, phone };
-  }
-
-  function validateStep2(st) {
-    let ok = true;
-    const brand = getLiveBrand();
-    const isCustom = st.service === "custom";
-
-    const classOptional =
-      isCustom || st.service === "poster" || st.service === "ppt" || st.service === "retainer";
-    if (!classOptional && st.classes.length === 0) {
-      setFieldError("err-class", t("errClass"));
-      ok = false;
-    } else setFieldError("err-class", "");
-
-    if (!st.subject || st.subject.length > 60) {
-      setFieldError("err-subject", t("errSubject"));
-      ok = false;
-    } else setFieldError("err-subject", "");
-
-    let est = { valid: false, min: 0, max: 0 };
-    if (!isCustom) {
-      est = estimate(st, getLiveRates());
-      if (!est.valid && est.reason === "invalid_qty") {
-        setFieldError("err-qty", t("errQty"));
-        ok = false;
-      } else setFieldError("err-qty", "");
-    } else {
-      setFieldError("err-qty", "");
-    }
-
-    if (!st.consent) {
-      setFieldError("err-consent", t("errConsent"));
-      ok = false;
-    } else setFieldError("err-consent", "");
-
-    if (brand.features.formUpload && st.materialMode === "upload" && fileInput?.files?.length) {
-      const files = Array.from(fileInput.files);
-      const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
-      if (files.length > 10 || totalBytes > 15 * 1024 * 1024) {
-        setFieldError("err-files", t("errFilesSize"));
-        ok = false;
-      } else setFieldError("err-files", "");
-    } else {
-      setFieldError("err-files", "");
-    }
-
-    return { ok, est };
-  }
-
-  function goToStep(stepNum) {
-    const isStep2 = stepNum === 2;
-    step1El.hidden = isStep2;
-    step2El.hidden = !isStep2;
-    stepInd1?.classList.toggle("is-active", !isStep2);
-    stepInd1?.classList.toggle("is-done", isStep2);
-    stepInd2?.classList.toggle("is-active", isStep2);
-    if (isStep2) {
-      document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  continueBtn?.addEventListener("click", () => {
+  function saveDraft() {
     const st = getFormState();
-    const { ok } = validateStep1(st);
-    if (!ok) return;
-    trackEvent("order_step1_complete", st.coaching);
-    goToStep(2);
-  });
+    delete st.website;
+    safeStorage.set(DRAFT_KEY, JSON.stringify(st), true);
+  }
 
-  backBtn?.addEventListener("click", () => {
-    goToStep(1);
-  });
+  function restoreDraft() {
+    const raw = safeStorage.get(DRAFT_KEY, true);
+    if (!raw) return;
+    try {
+      const d = JSON.parse(raw);
+      if (d.coaching) form.elements.coaching.value = d.coaching;
+      if (d.director) form.elements.director.value = d.director;
+      if (d.board) form.elements.board.value = d.board;
+      if (d.qty) form.elements.qty.value = d.qty;
+      if (d.notes) form.elements.notes.value = d.notes;
+      qtyUnsure = Boolean(d.qtyUnsure);
+      if (urgentCheckbox) urgentCheckbox.checked = Boolean(d.urgent);
 
-  stepInd1?.addEventListener("click", () => goToStep(1));
-  stepInd2?.addEventListener("click", () => {
-    const st = getFormState();
-    if (validateStep1(st).ok) goToStep(2);
-  });
+      ["service", "medium"].forEach((name) => {
+        if (!d[name]) return;
+        const radio = form.querySelector(`input[name="${name}"][value="${d[name]}"]`);
+        if (radio) radio.checked = true;
+      });
+      if (Array.isArray(d.classes)) {
+        form.querySelectorAll('input[name="classes"]').forEach((cb) => {
+          cb.checked = d.classes.includes(cb.value);
+        });
+      }
+    } catch {
+      // Ignore corrupt draft.
+    }
+  }
 
-  function buildWhatsappSummary(code, st, est) {
-    const brand = pickLang(getLiveBrand().name);
-    const srvName = t(SERVICE_LABEL_KEYS[st.service] || "serviceNotes");
-    const speedStr = st.speed === "urgent" ? "12 घंटे (Urgent)" : "24 घंटे (Standard)";
-    const estStr =
-      st.service === "custom"
-        ? "कस्टम रेट"
-        : est?.valid
-          ? formatEstimateRange(est)
-          : "—";
+  function buildWhatsappMessage(st, ref) {
+    const lang = getLang();
+    const srvLabel = t(SERVICE_LABEL_KEYS[st.service] || "serviceNotes");
+    const unit = getUnitText(st.service);
+
+    const extraNotes = [];
+    if (st.director) extraNotes.push(lang === "en" ? `Name: ${st.director}` : `नाम: ${st.director}`);
+    if (st.board && st.board !== "Bihar Board") extraNotes.push(st.board);
+    if (st.classes.length) {
+      extraNotes.push(lang === "en" ? `Class ${st.classes.join(", ")}` : `कक्षा ${st.classes.join(", ")}`);
+    }
+    if (st.medium && st.medium !== "hi") {
+      extraNotes.push(st.medium === "bilingual" ? "Bilingual" : "English");
+    }
+    if (selectedTemplateTitle) {
+      extraNotes.push(lang === "en" ? `Style: ${selectedTemplateTitle}` : `स्टाइल: ${selectedTemplateTitle}`);
+    }
+    if (st.notes) extraNotes.push(st.notes);
+    const combinedNotes = extraNotes.join(" | ");
+
+    if (lang === "en") {
+      const lines = [
+        "Hello Akshar Studio,",
+        `Coaching: ${st.coaching}`,
+        `Work: ${srvLabel}`
+      ];
+      if (st.service !== "custom") {
+        lines.push(st.qtyUnsure ? "Quantity: Not sure" : `Quantity: ${st.qty} ${unit}`);
+      }
+      if (st.urgent) lines.push("Urgency: Within 12 hours");
+      if (combinedNotes) lines.push(`Notes: ${combinedNotes}`);
+      lines.push(`Ref: ${ref}`);
+      lines.push("I am sending the notes photo/PDF below.");
+      return lines.join("\n");
+    }
+
     const lines = [
-      `नमस्ते ${brand}, मैंने नया ऑर्डर भेजा है:`,
-      `• ऑर्डर कोड: ${code}`,
-      `• नाम: ${st.director}`,
-      `• कोचिंग: ${st.coaching}`,
-      `• फोन: ${st.phoneRaw}`,
-      `• सेवा: ${srvName}`,
-      `• विषय/टॉपिक: ${st.subject}`
+      "नमस्ते Akshar Studio,",
+      `कोचिंग: ${st.coaching}`,
+      `काम: ${srvLabel}`
     ];
     if (st.service !== "custom") {
-      lines.push(`• मात्रा: ${st.qty} | डिलीवरी: ${speedStr}`);
+      lines.push(st.qtyUnsure ? "मात्रा: अंदाज़ा नहीं" : `मात्रा: ${st.qty} ${unit}`);
     }
-    lines.push(
-      `• बोर्ड: ${st.board}${st.classes.length ? ` | कक्षा: ${st.classes.join(", ")}` : ""} | माध्यम: ${st.medium.toUpperCase()}`,
-      `• अनुमानित खर्च: ${estStr}`
-    );
-    if (st.notes) {
-      lines.push(`• निर्देश: ${st.notes}`);
-    }
+    if (st.urgent) lines.push("ज़रूरत: 12 घंटे में");
+    if (combinedNotes) lines.push(`नोट: ${combinedNotes}`);
+    lines.push(`Ref: ${ref}`);
+    lines.push("नोट्स की फोटो/PDF मैं नीचे भेज रहा/रही हूँ।");
     return lines.join("\n");
   }
 
-  function renderSuccess(code, st, est, { openWaNow = false, localOnly = false } = {}) {
-    form.hidden = true;
-    errorBanner.hidden = true;
+  function showFallbackCard(waUrl, messageText, ref) {
+    if (!successCard) return;
     successCard.hidden = false;
-
-    const waUrl = buildWhatsappUrl(buildWhatsappSummary(code, st, est));
-    const localWarningHtml = localOnly
-      ? `<div class="status-box status-box--error" role="alert" style="margin:12px 0"><p style="margin:0;font-weight:600">${escapeHtml(t("orderLocalOnlyMsg"))}</p></div>`
-      : "";
-
     successCard.innerHTML = `
-      <span class="stamp stamp--leaf">${escapeHtml(t("orderSuccessTitle"))}</span>
-      <div class="order-code-box">
-        <span class="order-code-box__code" id="confirmed-code">${escapeHtml(code)}</span>
-        <button type="button" class="btn btn--secondary btn--sm" id="copy-code-btn">${escapeHtml(t("copyCode"))}</button>
-      </div>
-      ${localWarningHtml}
-      <p>${escapeHtml(t("orderSuccessHelp"))}</p>
-      <div class="hero__cta">
-        <a class="btn btn--whatsapp" id="success-wa-link" href="${waUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("sendOnWhatsapp"))}</a>
-        <button type="button" class="btn btn--secondary" id="new-order-btn">${escapeHtml(t("newOrderBtn"))}</button>
+      <div class="order-fallback-card__inner">
+        <div class="order-fallback-card__head">
+          <span class="stamp stamp--leaf">${escapeHtml(ref)}</span>
+          <strong>${escapeHtml(t("orderFallbackTitle"))}</strong>
+        </div>
+        <div class="order-fallback-card__actions">
+          <a class="btn btn--whatsapp btn--sm" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("orderFallbackOpen"))}</a>
+          <button type="button" class="btn btn--secondary btn--sm" id="ord-copy-msg-btn">${escapeHtml(t("orderCopyMsgBtn"))}</button>
+          <button type="button" class="btn btn--secondary btn--sm" id="ord-reset-btn">${escapeHtml(t("newOrderBtn"))}</button>
+        </div>
       </div>
     `;
 
-    document.getElementById("copy-code-btn")?.addEventListener("click", async () => {
-      if (await copyToClipboard(code)) showToast(t("copiedToast"));
+    document.getElementById("ord-copy-msg-btn")?.addEventListener("click", async () => {
+      if (await copyToClipboard(messageText)) {
+        showToast(t("orderMsgCopied"));
+      }
     });
 
-    document.getElementById("new-order-btn")?.addEventListener("click", () => {
-      form.reset();
-      goToStep(1);
-      form.hidden = false;
+    document.getElementById("ord-reset-btn")?.addEventListener("click", () => {
       successCard.hidden = true;
-      updateEstimateBar();
+      form.reset();
+      qtyUnsure = false;
+      selectedTemplateTitle = "";
+      safeStorage.remove(DRAFT_KEY, true);
+      updateEstimateCard();
     });
-
-    safeStorage.set(LAST_CODE_KEY, code);
-    safeStorage.remove(DRAFT_KEY, true);
-
-    const statusCodeInput = document.getElementById("status-code");
-    if (statusCodeInput) statusCodeInput.value = code;
-
-    if (openWaNow && waUrl !== "#") {
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-    }
   }
 
-  async function submitOrder(payload, st, est, openWaNow) {
-    if (isSubmitting) return;
-    isSubmitting = true;
-
-    if (submitBtn) submitBtn.disabled = true;
-    if (submitWaBtn) {
-      submitWaBtn.disabled = true;
-      submitWaBtn.textContent = t("orderSubmitting");
-    }
-    errorBanner.hidden = true;
-
-    const brand = getLiveBrand();
-    const endpoint = String(brand.backend?.ordersEndpoint || "").trim();
-
-    if (!endpoint) {
-      const localRecord = saveLocalOrder({ ...payload, synced: false });
-      trackEvent("order_submitted_local", localRecord.code);
-      isSubmitting = false;
-      if (submitBtn) submitBtn.disabled = false;
-      if (submitWaBtn) {
-        submitWaBtn.disabled = false;
-        submitWaBtn.textContent = t("orderSubmitWa");
-      }
-      renderSuccess(localRecord.code, st, est, { openWaNow, localOnly: true });
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), brand.backend?.timeoutMs || 10000);
-
+  function logOrderInBackground(st, ref, est) {
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
-        signal: controller.signal
-      });
-      clearTimeout(timer);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (!data?.ok || !data?.code) throw new Error("Invalid response");
-      saveLocalOrder({ ...payload, code: data.code, synced: true });
-      trackEvent("order_submitted", data.code);
-      renderSuccess(data.code, st, est, { openWaNow, localOnly: false });
-    } catch {
-      clearTimeout(timer);
-      const localRecord = saveLocalOrder({ ...payload, synced: false });
-      trackEvent("order_submitted_local", localRecord.code);
-      renderSuccess(localRecord.code, st, est, { openWaNow, localOnly: true });
-    } finally {
-      isSubmitting = false;
-      if (submitBtn) submitBtn.disabled = false;
-      if (submitWaBtn) {
-        submitWaBtn.disabled = false;
-        submitWaBtn.textContent = t("orderSubmitWa");
+      const payload = {
+        code: ref,
+        coaching: st.coaching,
+        director: st.director,
+        service: st.service,
+        qty: st.service === "custom" || st.qtyUnsure ? 0 : Number(st.qty),
+        urgent: st.urgent,
+        speed: st.urgent ? "urgent" : "standard",
+        board: st.board,
+        classes: st.classes.join(", "),
+        medium: st.medium,
+        notes: st.notes,
+        estimateMin: est?.valid ? est.min : 0,
+        estimateMax: est?.valid ? est.max : 0
+      };
+      saveLocalOrder({ ...payload, synced: false });
+      trackEvent("order_whatsapp_open", `${st.service}:${ref}`);
+
+      const endpoint = String(getLiveBrand().backend?.ordersEndpoint || "").trim();
+      if (endpoint) {
+        const body = JSON.stringify(payload);
+        if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+          navigator.sendBeacon(endpoint, new Blob([body], { type: "text/plain;charset=utf-8" }));
+        } else {
+          fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body,
+            keepalive: true
+          }).catch(() => {});
+        }
       }
+    } catch {
+      // Never block WhatsApp handoff on logging failure.
     }
   }
 
-  submitWaBtn?.addEventListener("click", () => {
-    submitMode = "whatsapp";
+  // Stepper & quick chips wiring
+  qtyDecBtn?.addEventListener("click", () => {
+    if (qtyUnsure) return;
+    const st = getFormState();
+    const step = getStepSize(st.service);
+    const cur = Math.max(1, Number(qtyInput.value) || Number(getDefaultQty(st.service)));
+    qtyInput.value = String(Math.max(1, cur - step));
+    updateEstimateCard();
+    saveDraft();
   });
 
-  submitBtn?.addEventListener("click", () => {
-    submitMode = "code";
+  qtyIncBtn?.addEventListener("click", () => {
+    if (qtyUnsure) return;
+    const st = getFormState();
+    const step = getStepSize(st.service);
+    const cur = Math.max(0, Number(qtyInput.value) || 0);
+    qtyInput.value = String(cur + step);
+    updateEstimateCard();
+    saveDraft();
+  });
+
+  qtyChipsEl?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-quick-qty]");
+    if (!btn) return;
+    qtyUnsure = false;
+    qtyInput.value = btn.dataset.quickQty;
+    setFieldError("err-qty", "");
+    updateEstimateCard();
+    saveDraft();
+  });
+
+  qtyUnsureBtn?.addEventListener("click", () => {
+    qtyUnsure = !qtyUnsure;
+    setFieldError("err-qty", "");
+    updateEstimateCard();
+    saveDraft();
   });
 
   form.addEventListener("input", () => {
-    updateEstimateBar();
+    updateEstimateCard();
     saveDraft();
   });
 
   form.addEventListener("change", (e) => {
     if (e.target.name === "service") {
+      qtyUnsure = false;
       qtyInput.value = getDefaultQty(e.target.value);
+      setFieldError("err-qty", "");
     }
-    updateEstimateBar();
+    updateEstimateCard();
     saveDraft();
   });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (isSubmitting) return;
-
     const st = getFormState();
-    const step1 = validateStep1(st);
-    if (!step1.ok) {
-      goToStep(1);
+
+    // Validate Field 1: Coaching name (2 to 80 chars)
+    if (st.coaching.length < 2 || st.coaching.length > 80) {
+      setFieldError("err-coaching", t("errCoaching"));
+      document.getElementById("ord-coaching")?.focus();
       return;
     }
-    const step2 = validateStep2(st);
-    if (!step2.ok) return;
+    setFieldError("err-coaching", "");
 
-    // Honeypot check: silently pretend success without hitting backend or saving
+    // Validate Field 3: Quantity (optional if Not sure or custom)
+    const liveRates = getLiveRates();
+    const est = computeEstimate(st, liveRates);
+    if (st.service !== "custom" && !st.qtyUnsure && !est.valid && est.reason === "invalid_qty") {
+      setFieldError("err-qty", t("errQty"));
+      qtyInput?.focus();
+      return;
+    }
+    setFieldError("err-qty", "");
+
+    const ref = generateOrderRef();
+    const messageText = buildWhatsappMessage(st, ref);
+
+    // Honeypot: silently show card without navigating or logging
     if (st.website) {
-      renderSuccess("ORD-OK", st, step2.est, { openWaNow: false, localOnly: false });
+      showFallbackCard("#", messageText, ref);
       return;
     }
 
-    const payload = {
-      director: st.director,
-      coaching: st.coaching,
-      phone: step1.phone,
-      board: st.board,
-      classes: st.classes.join(", "),
-      subject: st.subject,
-      medium: st.medium,
-      service: st.service,
-      qty: st.service === "custom" ? 1 : Number(st.qty),
-      complexity: st.service === "notes" || st.service === "book" ? st.complexity : "",
-      template: st.template,
-      speed: st.speed,
-      materialMode: st.materialMode,
-      notes: st.notes,
-      consent: st.consent,
-      estimateMin: step2.est.valid ? step2.est.min : 0,
-      estimateMax: step2.est.valid ? step2.est.max : 0,
-      website: st.website
-    };
+    // Synchronous WhatsApp handoff (never await before navigation)
+    const waUrl = buildWhatsappUrl(messageText);
+    showFallbackCard(waUrl, messageText, ref);
+    if (waUrl && waUrl !== "#") {
+      window.location.href = waUrl;
+    }
 
-    submitOrder(payload, st, step2.est, submitMode === "whatsapp");
+    // Fire-and-forget logging AFTER navigation is triggered
+    logOrderInBackground(st, ref, est);
   });
 
-  onLangChange(() => {
-    populateDynamicOptions();
-    updateEstimateBar();
-  });
-
-  populateDynamicOptions();
+  onLangChange(updateEstimateCard);
   restoreDraft();
-  updateEstimateBar();
+  updateEstimateCard();
 
   return {
     applyFromCalculator(calcState) {
       const serviceRadio = form.querySelector(`input[name="service"][value="${calcState.service}"]`);
       if (serviceRadio) serviceRadio.checked = true;
-      qtyInput.value = calcState.qty;
-      const compRadio = form.querySelector(`input[name="complexity"][value="${calcState.complexity}"]`);
-      if (compRadio) compRadio.checked = true;
-      const speedRadio = form.querySelector(`input[name="speed"][value="${calcState.speed}"]`);
-      if (speedRadio) speedRadio.checked = true;
-      form.hidden = false;
-      successCard.hidden = true;
-      updateEstimateBar();
+      qtyUnsure = false;
+      qtyInput.value = calcState.qty || getDefaultQty(calcState.service);
+      if (urgentCheckbox) urgentCheckbox.checked = calcState.speed === "urgent";
+      if (successCard) successCard.hidden = true;
+      updateEstimateCard();
       saveDraft();
       if (typeof onSwitchWorkbenchTab === "function") onSwitchWorkbenchTab("order");
-      goToStep(1);
       document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth" });
     },
     selectService(serviceId) {
       const serviceRadio = form.querySelector(`input[name="service"][value="${serviceId}"]`);
       if (serviceRadio) serviceRadio.checked = true;
+      qtyUnsure = false;
       qtyInput.value = getDefaultQty(serviceId);
-      form.hidden = false;
-      successCard.hidden = true;
-      updateEstimateBar();
+      if (successCard) successCard.hidden = true;
+      updateEstimateCard();
       saveDraft();
       if (typeof onSwitchWorkbenchTab === "function") onSwitchWorkbenchTab("order");
-      goToStep(1);
       document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth" });
     },
     selectTemplate(templateId) {
-      templateSelect.value = templateId;
-      form.hidden = false;
-      successCard.hidden = true;
+      const sample = getLiveSamples().find((s) => s.id === templateId);
+      selectedTemplateTitle = sample ? pickLang(sample.title) : templateId;
+      if (successCard) successCard.hidden = true;
+      updateEstimateCard();
       saveDraft();
       if (typeof onSwitchWorkbenchTab === "function") onSwitchWorkbenchTab("order");
-      goToStep(1);
       document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth" });
-    }
+    },
+    refresh: updateEstimateCard
   };
 }

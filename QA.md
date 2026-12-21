@@ -1,38 +1,37 @@
 # QA & Launch Verification Log
 
-## Automated & Static Checks (Part D)
-- [x] **Calculator & Utility Tests (`tests/calculator.test.mjs`)** — All 14 acceptance test groups verified passing against Spec A6 pricing (`minimumOrder: 150`, Notes `₹30`/`₹40`, MCQ `₹250`/`₹330`/`₹400`, Test Paper `₹75/page` min `₹150` / 4-page cap `₹300`, Retainer `₹1,200`/`₹1,700`/`₹2,200`, urgent `+₹10/page` & `+₹100` flat, `custom` quote mode, and Indian phone normalization).
-- [x] **Pre-Deploy Placeholder Guard (`tests/config.test.mjs`)** — Verified to fail when `whatsappNumber`, `upi.id`, `upi.qrImage`, or `backend.ordersEndpoint` are empty or still placeholders, and pass once valid values are supplied. Run `node tests/config.test.mjs` before deploying.
-- [x] **Forbidden Strings Scan** — Verified zero matches in shipped files (`index.html`, `admin.html`, `config.js`, `src/*`, `styles/*`, `run-website.bat`) for:
-  - `1234` (removed default PIN everywhere; only remains in `tests/calculator.test.mjs` as an invalid phone test input `1234567890`)
-  - `91XXXXXXXXXX` (0 matches)
-  - `aksharstudio@upi` (only remains inside `tests/config.test.mjs` as the guard check)
-  - `Sankalp` (0 matches — replaced with `"विद्या कोचिंग सेंटर"` / `"Vidya Coaching Centre"`)
-  - `"100%"` copy claims (0 copy matches — all remaining `100%` strings are CSS `width`/`height`/`background-size` rules)
-- [x] **Security & Secret Scan** — Verified zero matches for `BOT_TOKEN`, `CHAT_ID`, or `SHEET_ID` in any client-side file (`index.html`, `admin.html`, `config.js`, `src/*`, `styles/*`). They exist only in `apps-script/Code.gs` via `PropertiesService` and documentation.
-- [x] **Admin Auth & Local-Only Guard** — Removed `BRAND_CONFIG.admin.defaultPin`; `admin.html` now requires a first-visit 6+ digit PIN stored as a salted SHA-256 hash in `localStorage` (`akshar_admin_pin_v1`), displays a clear bilingual local-only notice, and never exports PINs to `config.js`.
-- [x] **Payload Size Check** — 18 HTML + CSS + JS files total 240.7 KB raw / **62.7 KB gzipped** (including `admin.html`, `src/admin.js`, and all CSS wallpaper backgrounds).
-- [x] **SEO & Social Assets** — Verified `assets/og-image.jpg` (1200×630), Open Graph + Twitter meta tags in `index.html`, `sitemap.xml`, and `robots.txt` (`Disallow: /admin`, `Disallow: /admin.html`, `Sitemap: /sitemap.xml`).
+## v2 Spec Implementation & Automated Checks (Parts A–E)
 
-## Layout & Visual Wallpaper Checks (Parts B & C)
-- [x] **No Hero/Services Overlap** — Trust strip sits in normal document flow; `#services` has `padding-top: 56px` (≥ 48px) with explicit `z-index` separation.
-- [x] **Service Cards** — Focused to 4 featured cards (`display: flex; flex-direction: column; line-height: 1.6`) + 4 clickable WhatsApp custom-quote chips below.
-- [x] **Section Separation & Printed Wallpapers** — All 7 pure-CSS printed backgrounds (`wp-notebook`, `wp-graph`, `wp-blueprint`, `wp-omr`, `wp-stripes`, `wp-legalpad`, `footer.wp-ink`) applied with `<hr class="cmyk-bar">` dividers, solid `#ffffff` cards, and `#how` separated from `#faq`.
-- [x] **Before/After Slider Stability** — Explicit `aspect-ratio: 3/4` on `.ba-stage` and images with `object-fit: contain`, zero `content-visibility: auto` or `will-change` on slider wrappers, and demo captions below slider and gallery.
-- [x] **Responsive & Mobile Bar** — Sticky mobile CTA bar clears footer with `72px` bottom padding only on `max-width: 767px`; `overflow-x: clip` prevents horizontal scroll at 360px / 390px / 768px / 1280px.
+### Automated Unit & Static Checks
+- [x] **Calculator & Utility Tests (`tests/calculator.test.mjs`)** — All 14 acceptance test groups pass (`minimumOrder: 150`, Notes `₹30`/`₹40`, MCQ `₹250`/`₹330`/`₹400`, Test Paper `₹75/page` min `₹150` / 4-page cap `₹300`, Retainer `₹1,200`/`₹1,700`/`₹2,200`, urgent fees, `custom` quote mode, Indian phone normalization).
+- [x] **Sample Schema & Asset Tests (`tests/samples.test.mjs`)** — All 5 checks pass: `SAMPLES` IDs match `TEMPLATES` 1-to-1, multi-page schema (`before[]`, `pages[]`, `pageCount === pages.length`, `thumb`) validates cleanly, all 12 sample image files in `assets/samples/` exist on disk in lowercase, and `normalizeSample()` handles both multi-page and legacy scalar `{ before, after }` shapes.
+- [x] **Settings Validator & Auth Tests (`tests/validate.test.mjs`)** — All 7 test groups pass: rejects unknown setting keys, validates Indian WhatsApp `91[6-9]\d{9}` and single-active rule, validates UPI + PNG/JPEG/WebP QR data URLs (rejecting SVG and >150 KB), validates `RATES` monotonicity (`notes.clean <= notes.heavy`, ascending bundles/tiers, `test.min <= test.max4Pages`), validates `SAMPLES` (lowercase IDs, <=12 pages, safe `/assets/` or `https://` paths without `..`), verifies `scrypt` password hashing with `timingSafeEqual`, verifies HMAC `HttpOnly; Secure; SameSite=Strict` session cookies, and verifies masked audit logs (`***last4`).
+- [x] **Password Hash Utility (`scripts/hash-password.mjs`)** — Verified rejects passwords `< 10` characters and outputs `scrypt$16384$<salt>$<hash>`.
+- [x] **Pre-Deploy Placeholder Guard (`tests/config.test.mjs`)** — Intentionally fails while `config.js` `TODO_OWNER` fallbacks (`whatsappNumber`, `upi.id`, `upi.qrImage`, `backend.ordersEndpoint`) are empty/placeholder; passes once owner fills real values.
+- [x] **Forbidden Strings & Secret Scan (Part D)** — Scanned all shipped `.html`, `.js`, `.mjs`, `.css`, `.json`, `.sql`, `.xml`, `.txt` files:
+  - `1234`, `91XXXXXXXXXX`, `aksharstudio@upi`, `Sankalp`, `₹49 से शुरू`: 0 hits.
+  - `"100%"` copy claims: 0 copy hits (only CSS `width:100%` rules).
+  - `BOT_TOKEN`, `DATABASE_URL`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`: 0 secret values in client files (referenced only in server `/api/*`, `scripts/hash-password.mjs`, and Security-tab boolean status labels in `src/admin-live.js`).
 
-## Anti-Theft & Privacy Checks
-- [x] No full or "locked" PDF is ever embedded or exposed in the browser.
-- [x] `apps-script/Code.gs` `doGet` returns ONLY `{ status, amountDue, previewUrls }` and strips `previewUrls` unless status is `preview_ready`, `corrections`, or `paid`.
-- [x] `doGet` returns identical `{ status: "not_found" }` for wrong code, wrong last-4 digits, or throttled requests.
-- [x] Honeypot field (`website`) validated on both client and server; order submit button locked during submission.
-- [x] Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`) configured in `vercel.json`.
+### Part A — WhatsApp-First 3-Field Order Flow
+- [x] Replaced 2-step order stepper with 3 fields on one screen: **Coaching name** (2–80 chars), **5 service chips** (Notes, MCQ Pack, Test Paper / DPP, Monthly Partner, Something else), and **Quantity** stepper (`-` / `+`) + quick chips + "Not sure" chip.
+- [x] Collapsed `<details>` ("More options (optional)") holds director name, board (default Bihar Board), medium (default Hindi), unchecked class chips, single 12h urgent toggle with live fee, and notes.
+- [x] Live estimate card updates immediately; full-width green `WhatsApp पर भेजें` / `Send on WhatsApp` button navigates synchronously (`window.location.href = waUrl`) with client-side `Ref: AS-XXXX`, then logs in the background (`sendBeacon` / fire-and-forget) and displays the desktop fallback card with **Copy message**.
+- [x] Consent line with Privacy Policy modal link replaces consent checkbox; `features.statusLookup: false` hides status nav/tab/footer links while preserving status code.
 
-## Owner Pre-Launch Checklist (`TODO_OWNER` in `config.js`)
-Before pushing live to Vercel, complete these 5 items in `config.js` and verify with `node tests/config.test.mjs`:
-1. **`BRAND_CONFIG.whatsappNumber`** — Set your real 12-digit Indian WhatsApp number starting with `91` (e.g. `"919876543210"`).
-2. **`BRAND_CONFIG.upi.id` & `BRAND_CONFIG.upi.payeeName`** — Set your real UPI ID and payee name.
-3. **`BRAND_CONFIG.upi.qrImage`** — Save your real UPI QR image in `/assets/` (e.g. `/assets/upi-qr-real.png`) and update the path.
-4. **`BRAND_CONFIG.backend.ordersEndpoint`** — Create the private Google Sheet (`Orders` tab), deploy `/apps-script/Code.gs` as a Web App, set Script Properties (`SHEET_ID`, `BOT_TOKEN`, `CHAT_ID`), and paste the Web App URL into `config.js`.
-5. **`BRAND_CONFIG.owner`** *(Optional but recommended)* — Fill in `name`, `city`, `tagline`, and `phone` to display the "About" trust block above the FAQ.
-6. Run `node tests/calculator.test.mjs` and `node tests/config.test.mjs`, then deploy to Vercel and run 3 live dry-run orders (checking WhatsApp link, Google Sheet row, and Status lookup).
+### Part B — Multi-Page Samples, Slider, Lightbox & Layout Fixes
+- [x] Before/After slider capped at `max-width: 680px`, `aspect-ratio: 3/4`, `object-fit: contain`, with `< Page X / N >` pager and single "Finished page" mode when `before[i]` is omitted.
+- [x] Gallery uses `IntersectionObserver` (`rootMargin: "600px"`), explicit `width="300" height="400"`, `decoding="async"`, skeleton + grey title card `onerror` fallback, and `{n} पेज` / `{n} pages` badge.
+- [x] Multi-page `<dialog>` lightbox supports Prev/Next, page counter, thumbnail strip, arrow keys, 40px touch swipe (gated on `visualViewport.scale <= 1.02`), Escape, focus trap, focus return, and adjacent-page preloading.
+- [x] Layout stability: `scroll-padding-top: 88px` & `scroll-margin-top: 88px`, visible Services heading, non-overlapping calculator radio cards (`repeat(auto-fit, minmax(150px, 1fr))`), removed `content-visibility: auto`, `will-change`, and large `overflow: hidden` shells; preserved all 7 printed CSS wallpapers and `<hr class="cmyk-bar">` dividers.
+
+### Part C — Dual-Mode Owner Admin (Neon Postgres + Local Fallback)
+- [x] Added `package.json` (`@neondatabase/serverless`), `sql/schema.sql`, `scripts/hash-password.mjs`, `/api/settings` (`s-maxage=60, stale-while-revalidate=300`), and `/api/admin/{login,logout,me,settings,audit}` with `scrypt` + `timingSafeEqual`, HMAC cookie, 5-fail/15m IP-hash rate limiting, `X-Admin: 1` + same-origin + 200 KB body guards, and masked audit logs.
+- [x] Public site (`src/settings.js`) fetches `/api/settings` with a 2.5s `AbortController` timeout, caches in `sessionStorage`, and silently falls back to `config.js` when no DB is connected.
+- [x] `/admin.html` (`src/admin-live.js`) auto-detects Live vs. Local mode, shows the red Local-mode banner with `Download config.js` when offline, compresses uploaded QR images via canvas (max 600px, <=150 KB), previews live `estimate()` totals on Prices, and warns on unsaved tab changes.
+
+### Manual Post-Deploy Browser Checks (To Run on Live URL)
+- [ ] Mobile 360px / 390px: zero horizontal scroll, 3-field order form fits cleanly, WhatsApp opens directly with prefilled message & `Ref: AS-XXXX`.
+- [ ] Gallery lightbox on mobile: swipe between pages, pinch-zoom does not accidentally swipe, Escape / Close returns focus to card.
+- [ ] Live Admin on Neon: log in at `/admin.html`, add WhatsApp + UPI QR, click **Make active**, and verify public site reflects changes in an incognito tab after ~60 seconds.
+- [ ] Security headers & cache headers on `/api/settings` and `/api/admin/*` (`no-store`, `noindex`).

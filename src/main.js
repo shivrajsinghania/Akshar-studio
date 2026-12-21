@@ -1,7 +1,8 @@
 import { FAQ, SERVICES } from "../config.js";
-import { getLiveBrand, getLiveSamples, trackEvent } from "./store.js";
+import { getLiveBrand, getLiveSamples, getLiveFeatures, trackEvent } from "./store.js";
+import { loadRemoteSettings, onSettingsChange } from "./settings.js";
 import { initLang, setLang, pickLang, t, onLangChange } from "./i18n.js";
-import { buildWhatsappUrl, copyToClipboard, showToast, escapeHtml } from "./utils.js";
+import { buildWhatsappUrl, copyToClipboard, showToast, escapeHtml, sanitizeImageUrl } from "./utils.js";
 import { initSlider } from "./slider.js";
 import { initGallery } from "./gallery.js";
 import { initCalculator } from "./calculator.js";
@@ -23,6 +24,22 @@ function wireWhatsappLinks() {
   }
 }
 
+function applyStatusVisibility(switchTab) {
+  const showStatus = Boolean(getLiveFeatures().statusLookup);
+  document.querySelectorAll("[data-status-ui]").forEach((el) => {
+    el.hidden = !showStatus;
+  });
+  const wbTabs = document.getElementById("wb-tabs");
+  if (wbTabs) {
+    wbTabs.classList.toggle("wb-tabs--2", !showStatus);
+    wbTabs.classList.toggle("wb-tabs--3", showStatus);
+  }
+  const statusPanel = document.querySelector('[data-wb-panel="status"]');
+  if (!showStatus && statusPanel && !statusPanel.hidden && typeof switchTab === "function") {
+    switchTab("pricing");
+  }
+}
+
 function renderHeroVisual() {
   const samples = getLiveSamples();
   const first = samples[0];
@@ -30,14 +47,17 @@ function renderHeroVisual() {
   const afterBox = document.getElementById("hero-after-sheet");
   if (!beforeBox || !afterBox || !first) return;
 
-  if (first.before && first.after) {
+  const beforeSrc = sanitizeImageUrl(first.before?.[0] || "");
+  const afterSrc = sanitizeImageUrl(first.pages?.[0] || first.after || "");
+
+  if (beforeSrc && afterSrc) {
     beforeBox.innerHTML = `
       <span class="hero-sheet__badge">${escapeHtml(t("heroBeforeLabel"))}</span>
-      <img src="${first.before}" alt="${escapeHtml(t("heroBeforeLabel"))}" style="width:100%;height:100%;object-fit:cover">
+      <img src="${escapeHtml(beforeSrc)}" alt="${escapeHtml(t("heroBeforeLabel"))}" width="300" height="400" decoding="async">
     `;
     afterBox.innerHTML = `
       <span class="hero-sheet__badge hero-sheet__badge--after">${escapeHtml(t("heroAfterLabel"))}</span>
-      <img src="${first.after}" alt="${escapeHtml(t("heroAfterLabel"))}" style="width:100%;height:100%;object-fit:cover">
+      <img src="${escapeHtml(afterSrc)}" alt="${escapeHtml(t("heroAfterLabel"))}" width="300" height="400" decoding="async">
     `;
   }
 }
@@ -155,6 +175,9 @@ function initWorkbenchTabs() {
   const panels = document.querySelectorAll("[data-wb-panel]");
 
   function activate(tabName) {
+    if (tabName === "status" && !getLiveFeatures().statusLookup) {
+      tabName = "order";
+    }
     tabBtns.forEach((btn) => {
       const active = btn.dataset.wbTab === tabName;
       btn.setAttribute("aria-selected", String(active));
@@ -223,11 +246,15 @@ function wireFooterContacts() {
     if (upiId) {
       upiBtn.textContent = `UPI: ${upiId}`;
       upiBtn.hidden = false;
-      upiBtn.addEventListener("click", async () => {
-        if (await copyToClipboard(upiId)) {
-          showToast(t("upiCopiedToast"));
-        }
-      });
+      if (!upiBtn.dataset.wired) {
+        upiBtn.dataset.wired = "1";
+        upiBtn.addEventListener("click", async () => {
+          const latestUpi = String(getLiveBrand().upi?.id || "").trim();
+          if (latestUpi && (await copyToClipboard(latestUpi))) {
+            showToast(t("upiCopiedToast"));
+          }
+        });
+      }
     } else {
       upiBtn.hidden = true;
     }
@@ -300,8 +327,8 @@ function boot() {
   const switchTab = initWorkbenchTabs();
   const orderApi = initOrderForm(switchTab);
   const calcApi = initCalculator((calcState) => orderApi?.applyFromCalculator(calcState));
-  initSlider();
-  initGallery((templateId) => orderApi?.selectTemplate(templateId));
+  const sliderApi = initSlider();
+  const galleryApi = initGallery((templateId) => orderApi?.selectTemplate(templateId));
   initStatusLookup();
 
   const onEstimateService = (serviceId) => {
@@ -313,14 +340,19 @@ function boot() {
     orderApi?.selectService(serviceId);
   };
 
-  renderServices(onEstimateService, onOrderService);
-  renderHeroVisual();
-  renderOwnerTrust();
-  renderFaq();
-  wireWhatsappLinks();
+  function renderAllDynamic() {
+    applyStatusVisibility(switchTab);
+    renderServices(onEstimateService, onOrderService);
+    renderHeroVisual();
+    renderOwnerTrust();
+    renderFaq();
+    wireWhatsappLinks();
+    wireFooterContacts();
+  }
+
+  renderAllDynamic();
   wireModals();
   wireMobileBarVisibility();
-  wireFooterContacts();
   wireHiddenAdminAccess();
 
   onLangChange(() => {
@@ -330,6 +362,17 @@ function boot() {
     renderFaq();
     wireWhatsappLinks();
   });
+
+  onSettingsChange(() => {
+    renderAllDynamic();
+    calcApi?.refresh?.();
+    orderApi?.refresh?.();
+    sliderApi?.refresh?.();
+    galleryApi?.refresh?.();
+  });
+
+  // Fetch live settings from /api/settings in parallel (2.5s timeout; falls back silently to config.js)
+  loadRemoteSettings(2500);
 }
 
 if (document.readyState === "loading") {

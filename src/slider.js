@@ -1,14 +1,16 @@
 import { getLiveSamples, trackEvent } from "./store.js";
 import { t, pickLang, onLangChange } from "./i18n.js";
-import { prefersReducedMotion } from "./utils.js";
+import { prefersReducedMotion, escapeHtml, sanitizeImageUrl } from "./utils.js";
 
 export function initSlider() {
   const tabsEl = document.getElementById("sample-tabs");
   const stageEl = document.getElementById("ba-stage");
-  if (!tabsEl || !stageEl) return;
+  const pagerEl = document.getElementById("ba-pager");
+  if (!tabsEl || !stageEl) return null;
 
-  const list = getLiveSamples().slice(0, 6);
+  let list = getLiveSamples().slice(0, 12);
   let activeIndex = 0;
+  let pageIndex = 0;
   let split = 50;
   let hasNudged = false;
 
@@ -32,37 +34,72 @@ export function initSlider() {
         class="chip"
         aria-selected="${idx === activeIndex}"
         data-sample-idx="${idx}"
-      >${pickLang(s.title)}</button>`
+      >${escapeHtml(pickLang(s.title))}</button>`
       )
       .join("");
+  }
+
+  function renderPager(sample) {
+    if (!pagerEl) return;
+    const total = sample?.pages?.length || 0;
+    if (total <= 1) {
+      pagerEl.hidden = true;
+      pagerEl.innerHTML = "";
+      return;
+    }
+    pagerEl.hidden = false;
+    pagerEl.innerHTML = `
+      <button type="button" class="btn btn--secondary btn--sm ba-pager__btn" data-ba-prev ${pageIndex <= 0 ? "disabled" : ""} aria-label="${escapeHtml(t("baPrevPage"))}">&lt;</button>
+      <span class="ba-pager__counter">${escapeHtml(t("baPageCounter", { current: pageIndex + 1, total }))}</span>
+      <button type="button" class="btn btn--secondary btn--sm ba-pager__btn" data-ba-next ${pageIndex >= total - 1 ? "disabled" : ""} aria-label="${escapeHtml(t("baNextPage"))}">&gt;</button>
+    `;
   }
 
   function renderStage() {
     const sample = list[activeIndex];
     if (!sample) return;
 
-    const hasImages = Boolean(sample.before && sample.after);
-    if (!hasImages) {
+    const pages = Array.isArray(sample.pages) ? sample.pages : [];
+    const befores = Array.isArray(sample.before) ? sample.before : [];
+    if (pageIndex >= pages.length) pageIndex = 0;
+
+    const afterSrc = sanitizeImageUrl(pages[pageIndex] || "");
+    const beforeSrc = sanitizeImageUrl(befores[pageIndex] || "");
+    const title = pickLang(sample.title);
+
+    renderPager(sample);
+
+    if (!afterSrc) {
       stageEl.innerHTML = `
         <div class="placeholder-box">
-          <span class="stamp">${pickLang(sample.title)}</span>
-          <p style="margin:0;font-weight:600">${t("sampleComingSoon")}</p>
-          <p style="margin:0;font-size:0.85rem">${pickLang(sample.description)}</p>
+          <span class="stamp">${escapeHtml(title)}</span>
+          <p style="margin:0;font-weight:600">${escapeHtml(t("sampleComingSoon"))}</p>
+          <p style="margin:0;font-size:0.85rem">${escapeHtml(pickLang(sample.description))}</p>
         </div>
       `;
       return;
     }
 
-    const title = pickLang(sample.title);
+    // If before[i] is missing for this page, show single finished-page view
+    if (!beforeSrc) {
+      stageEl.innerHTML = `
+        <div class="ba-layer ba-layer--single">
+          <img src="${escapeHtml(afterSrc)}" alt="${escapeHtml(t("baFinishedOnly"))} — ${escapeHtml(title)}" width="600" height="800" decoding="async">
+        </div>
+        <span class="stamp stamp--leaf ba-label ba-label--after">${escapeHtml(t("baFinishedOnly"))}</span>
+      `;
+      return;
+    }
+
     stageEl.innerHTML = `
       <div class="ba-layer ba-layer--before">
-        <img src="${sample.before}" alt="${t("baBefore")} — ${title}" loading="lazy">
+        <img src="${escapeHtml(beforeSrc)}" alt="${escapeHtml(t("baBefore"))} — ${escapeHtml(title)}" width="600" height="800" decoding="async">
       </div>
       <div class="ba-layer ba-layer--after">
-        <img src="${sample.after}" alt="${t("baAfter")} — ${title}" loading="lazy">
+        <img src="${escapeHtml(afterSrc)}" alt="${escapeHtml(t("baAfter"))} — ${escapeHtml(title)}" width="600" height="800" decoding="async">
       </div>
-      <span class="stamp ba-label ba-label--before">${t("baBefore")}</span>
-      <span class="stamp stamp--leaf ba-label ba-label--after">${t("baAfter")}</span>
+      <span class="stamp ba-label ba-label--before">${escapeHtml(t("baBefore"))}</span>
+      <span class="stamp stamp--leaf ba-label ba-label--after">${escapeHtml(t("baAfter"))}</span>
       <div class="ba-divider" aria-hidden="true"></div>
       <div class="ba-handle" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -76,7 +113,7 @@ export function initSlider() {
         max="100"
         value="${Math.round(split)}"
         role="slider"
-        aria-label="${t("baSliderAria")}"
+        aria-label="${escapeHtml(t("baSliderAria"))}"
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow="${Math.round(split)}"
@@ -118,10 +155,25 @@ export function initSlider() {
     const btn = e.target.closest("[data-sample-idx]");
     if (!btn) return;
     activeIndex = Number(btn.dataset.sampleIdx);
+    pageIndex = 0;
     split = 50;
     trackEvent("sample_view", list[activeIndex]?.id || "");
     renderTabs();
     renderStage();
+  });
+
+  pagerEl?.addEventListener("click", (e) => {
+    const sample = list[activeIndex];
+    const total = sample?.pages?.length || 0;
+    if (e.target.closest("[data-ba-prev]") && pageIndex > 0) {
+      pageIndex -= 1;
+      split = 50;
+      renderStage();
+    } else if (e.target.closest("[data-ba-next]") && pageIndex < total - 1) {
+      pageIndex += 1;
+      split = 50;
+      renderStage();
+    }
   });
 
   if ("IntersectionObserver" in window && !prefersReducedMotion()) {
@@ -164,6 +216,14 @@ export function initSlider() {
     io.observe(stageEl);
   }
 
+  function refresh() {
+    list = getLiveSamples().slice(0, 12);
+    if (activeIndex >= list.length) activeIndex = 0;
+    pageIndex = 0;
+    renderTabs();
+    renderStage();
+  }
+
   onLangChange(() => {
     renderTabs();
     renderStage();
@@ -171,4 +231,6 @@ export function initSlider() {
 
   renderTabs();
   renderStage();
+
+  return { refresh };
 }
