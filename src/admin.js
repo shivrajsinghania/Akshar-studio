@@ -12,8 +12,51 @@ import {
 } from "./store.js";
 import { showToast, safeStorage, escapeHtml, sanitizeImageUrl, sanitizeCsvCell } from "./utils.js";
 
+const PIN_STORE_KEY = "akshar_admin_pin_v1";
 const SESSION_AUTH_KEY = "akshar_admin_unlocked";
 const LOCKOUT_KEY = "akshar_admin_lockout_until";
+
+function toHex(buffer) {
+  return Array.from(new Uint8Array(buffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function generateSalt() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return toHex(bytes);
+}
+
+async function hashPin(salt, pin) {
+  const data = new TextEncoder().encode(`${salt}:${pin}`);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return toHex(digest);
+}
+
+function getStoredPinRecord() {
+  const raw = safeStorage.get(PIN_STORE_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.salt === "string" && typeof parsed.hash === "string") {
+      return parsed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+async function saveNewPin(pin) {
+  const salt = generateSalt();
+  const hash = await hashPin(salt, pin);
+  safeStorage.set(PIN_STORE_KEY, JSON.stringify({ salt, hash }));
+}
+
+function isValidPinFormat(pin) {
+  return /^\d{6,16}$/.test(pin);
+}
 
 function fileToCompressedDataUrl(file, maxWidth = 800) {
   return new Promise((resolve, reject) => {
@@ -51,7 +94,7 @@ function renderAnalytics() {
     <div class="kpi-card"><div class="kpi-card__label">Total Website Visits</div><div class="kpi-card__val">${totalVisits}</div></div>
     <div class="kpi-card"><div class="kpi-card__label">Visits Today</div><div class="kpi-card__val">${todayVisits}</div></div>
     <div class="kpi-card"><div class="kpi-card__label">Calculator Interactions</div><div class="kpi-card__val">${calcUses}</div></div>
-    <div class="kpi-card"><div class="kpi-card__label">Orders Recorded</div><div class="kpi-card__val">${orders.length}</div></div>
+    <div class="kpi-card"><div class="kpi-card__label">Local Orders Recorded</div><div class="kpi-card__val">${orders.length}</div></div>
   `;
 
   const days = [];
@@ -175,7 +218,7 @@ function renderOrdersTable() {
     `
         )
         .join("")
-    : `<tr><td colspan="7">No orders yet. Place a test order on the main website to manage it here.</td></tr>`;
+    : `<tr><td colspan="7">No local orders yet.</td></tr>`;
 
   tbody.querySelectorAll("[data-save-ord]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -196,21 +239,26 @@ function populateBrandForm() {
   const f = document.getElementById("admin-brand-form");
   f.nameEn.value = b.name.en;
   f.nameHi.value = b.name.hi;
-  f.whatsappNumber.value = b.whatsappNumber;
-  f.upiId.value = b.upi.id;
+  f.whatsappNumber.value = b.whatsappNumber || "";
+  f.upiId.value = b.upi.id || "";
   f.ordersEndpoint.value = b.backend.ordersEndpoint || "";
-  f.adminPin.value = b.admin?.defaultPin || "1234";
+  f.ownerName.value = b.owner?.name || "";
+  f.ownerCity.value = b.owner?.city || "";
+  f.ownerPhone.value = b.owner?.phone || "";
 }
 
 function initAdminApp() {
+  const setupCard = document.getElementById("admin-setup-card");
   const loginCard = document.getElementById("admin-login-card");
   const dash = document.getElementById("admin-dashboard");
   const logoutBtn = document.getElementById("admin-logout-btn");
+  const setupErr = document.getElementById("admin-setup-err");
   const pinErr = document.getElementById("admin-pin-err");
 
   let failedAttempts = 0;
 
   function unlock() {
+    setupCard.hidden = true;
     loginCard.hidden = true;
     dash.hidden = false;
     logoutBtn.hidden = false;
@@ -221,11 +269,49 @@ function initAdminApp() {
     populateBrandForm();
   }
 
-  if (safeStorage.get(SESSION_AUTH_KEY, true) === "1") {
-    unlock();
+  function showGate() {
+    dash.hidden = true;
+    logoutBtn.hidden = true;
+    const stored = getStoredPinRecord();
+    if (!stored) {
+      setupCard.hidden = false;
+      loginCard.hidden = true;
+    } else {
+      setupCard.hidden = true;
+      loginCard.hidden = false;
+    }
   }
 
-  document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+  if (safeStorage.get(SESSION_AUTH_KEY, true) === "1" && getStoredPinRecord()) {
+    unlock();
+  } else {
+    showGate();
+  }
+
+  document.getElementById("admin-setup-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const p1 = document.getElementById("admin-new-pin").value.trim();
+    const p2 = document.getElementById("admin-confirm-pin").value.trim();
+
+    if (!isValidPinFormat(p1)) {
+      setupErr.textContent = "⚠ PIN must be 6 to 16 digits (numbers only).";
+      setupErr.hidden = false;
+      return;
+    }
+    if (p1 !== p2) {
+      setupErr.textContent = "⚠ PINs do not match.";
+      setupErr.hidden = false;
+      return;
+    }
+
+    setupErr.hidden = true;
+    await saveNewPin(p1);
+    safeStorage.set(SESSION_AUTH_KEY, "1", true);
+    showToast("Private PIN saved in this browser.");
+    unlock();
+  });
+
+  document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const lockUntil = Number(safeStorage.get(LOCKOUT_KEY, true) || "0");
     if (Date.now() < lockUntil) {
@@ -235,9 +321,15 @@ function initAdminApp() {
       return;
     }
 
+    const stored = getStoredPinRecord();
+    if (!stored) {
+      showGate();
+      return;
+    }
+
     const entered = document.getElementById("admin-pin-input").value.trim();
-    const expected = getLiveBrand().admin?.defaultPin || "1234";
-    if (entered === expected) {
+    const enteredHash = await hashPin(stored.salt, entered);
+    if (enteredHash === stored.hash) {
       failedAttempts = 0;
       safeStorage.remove(LOCKOUT_KEY, true);
       safeStorage.set(SESSION_AUTH_KEY, "1", true);
@@ -387,16 +479,40 @@ function initAdminApp() {
         ...current,
         name: { en: f.nameEn.value.trim(), hi: f.nameHi.value.trim() },
         whatsappNumber: f.whatsappNumber.value.trim(),
+        owner: {
+          ...(current.owner || {}),
+          name: f.ownerName.value.trim(),
+          city: f.ownerCity.value.trim(),
+          phone: f.ownerPhone.value.trim()
+        },
         upi: { ...current.upi, id: f.upiId.value.trim(), payeeName: f.nameEn.value.trim() },
-        backend: { ...current.backend, ordersEndpoint: f.ordersEndpoint.value.trim() },
-        admin: { defaultPin: f.adminPin.value.trim() || "1234" }
+        backend: { ...current.backend, ordersEndpoint: f.ordersEndpoint.value.trim() }
       }
     });
-    showToast("Brand & Admin settings saved!");
+    showToast("Brand settings saved!");
+  });
+
+  document.getElementById("admin-change-pin-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const p1 = f.newPin.value.trim();
+    const p2 = f.confirmPin.value.trim();
+    if (!isValidPinFormat(p1)) {
+      showToast("PIN must be 6–16 digits.");
+      return;
+    }
+    if (p1 !== p2) {
+      showToast("PINs do not match.");
+      return;
+    }
+    await saveNewPin(p1);
+    f.reset();
+    showToast("Local browser PIN updated!");
   });
 
   document.getElementById("download-config-btn").addEventListener("click", () => {
     const brand = getLiveBrand();
+    delete brand.admin;
     const rates = getLiveRates();
     const samples = getLiveSamples();
     const templates = samples.map((s) => s.id);

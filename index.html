@@ -3,11 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>अक्षर स्टूडियो — कोचिंग संस्थानों का संपूर्ण डिजिटल कंटेंट स्टूडियो</title>
-  <meta name="description" content="नोट्स से PDF, शुरुआत से किताब व क्वेश्चन बैंक, टेस्ट पेपर, PPT स्लाइड्स और एडमिशन पोस्टर — 24 घंटे में आपके कोचिंग के नाम से। पहले प्रीव्यू, फिर पेमेंट।">
-  <meta name="theme-color" content="#FBF7EE">
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <title>अक्षर स्टूडियो — कोचिंग के लिए साफ़, छोटे और प्रिंट-रेडी PDF</title>
+  <meta name="description" content="हाथ से लिखे नोट्स या स्कैन को 24 घंटे में आपके कोचिंग के लोगो और फोन नंबर वाले प्रिंट-रेडी PDF में बदलें। ₹30/पेज से। पहले प्रीव्यू, फिर पेमेंट।">
+  <meta name="theme-color" content="#fffdf2">
 
+  <!-- Open Graph & Twitter Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://akshar-studio-swart.vercel.app">
+  <meta property="og:title" content="Akshar Studio — Clean, Compact, Print-Ready PDFs for Coaching Institutes">
+  <meta property="og:description" content="Send handwritten notes or scans. Within 24 hours you get a PDF with your logo and phone number. Pay only if you like it.">
+  <meta property="og:image" content="/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Akshar Studio — Clean, Compact, Print-Ready PDFs for Coaching Institutes">
+  <meta name="twitter:description" content="Send handwritten notes or scans. Within 24 hours you get a PDF with your logo and phone number. Pay only if you like it.">
+  <meta name="twitter:image" content="/assets/og-image.jpg">
+
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
@@ -46,19 +59,19 @@
   </header>
 
   <main id="main">
-    <!-- Hero -->
-    <section id="top" class="section hero">
+    <!-- 1. Hero (Ruled Notebook Wallpaper) -->
+    <section id="top" class="section hero wp-notebook">
       <div class="container hero__grid">
-        <div>
+        <div class="hero__copy">
           <div class="hero__eyebrow">
-            <span class="stamp" data-i18n="heroEyebrow">पहले प्रीव्यू देखिए, फिर पेमेंट • ₹49 से शुरू</span>
+            <span class="stamp" data-i18n="heroEyebrow">पहले प्रीव्यू देखिए, फिर पेमेंट</span>
           </div>
           <h1>
-            <span data-i18n="heroTitleBefore">आपके कोचिंग का पूरा कंटेंट स्टूडियो — </span>
-            <span class="mark-highlight" data-i18n="heroTitleHighlight">नोट्स, किताबें, क्वेश्चन बैंक, PPT और पोस्टर</span>
+            <span data-i18n="heroTitleBefore">आपके नोट्स, आपके कोचिंग के नाम से — </span>
+            <span class="mark-highlight" data-i18n="heroTitleHighlight">साफ़, छोटे और प्रिंट-रेडी PDF</span>
           </h1>
           <p class="hero__sub" data-i18n="heroSub">
-            सिर्फ़ टाइपिंग नहीं — अब हाथ से लिखे नोट्स से PDF, शुरुआत से पूरी किताब व कस्टम क्वेश्चन बैंक, स्मार्टबोर्ड प्रेजेंटेशन और एडमिशन पोस्टर सब एक ही जगह। 24 घंटे में तैयार, कम कीमत में।
+            हाथ से लिखे नोट्स या स्कैन हमें भेजिए। 24 घंटे में आपके लोगो और फोन नंबर वाला PDF तैयार। पसंद आए तभी पेमेंट।
           </p>
           <div class="hero__cta">
             <a class="btn btn--primary" href="#workbench" data-jump-tab="order" data-i18n="heroCtaPrimary">मुफ़्त प्रीव्यू व ऑर्डर करें</a>
@@ -79,80 +92,127 @@
           <div id="hero-after-sheet" class="hero-sheet hero-sheet--after"></div>
         </div>
       </div>
-    </section>
 
-    <!-- Trust Strip -->
-    <section id="trust" class="trust" aria-label="Key promises">
-      <div class="container">
-        <ul class="trust__list">
-          <li class="trust__item">
-            <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span data-i18n="trust1">पसंद आए तभी पेमेंट (₹0 एडवांस)</span>
-          </li>
-          <li class="trust__item">
-            <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/>
-            </svg>
-            <span data-i18n="trust2">24 घंटे डिलीवरी (12 घंटे अर्जेंट)</span>
-          </li>
-          <li class="trust__item">
-            <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4L16.5 3.5z" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span data-i18n="trust3">AI + इंसान द्वारा 100% प्रूफ़रीड</span>
-          </li>
-          <li class="trust__item">
-            <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span data-i18n="trust4">कम रेट • कोई छात्र डेटा नहीं चाहिए</span>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- Section 1: Complete Coaching Digital Workplace Services -->
-    <section id="services" class="section section--printed-green">
-      <div class="container">
-        <h2 data-i18n="servicesTitle">कोचिंग के लिए संपूर्ण डिजिटल वर्कप्लेस</h2>
-        <p class="section__sub" data-i18n="servicesSub">नोट्स टाइपिंग से लेकर पूरी किताब, कस्टम क्वेश्चन बैंक, PPT स्लाइड्स और पोस्टर तक — हर ज़रूरी कंटेंट आपके कोचिंग की ब्रांडिंग के साथ।</p>
-
-        <div id="services-grid" class="services-grid"></div>
-
-        <div class="services-more-strip">
-          <strong data-i18n="servicesMoreLabel">इसके अलावा भी उपलब्ध:</strong>
-          <span data-i18n="servicesMoreItems">हिंदी ↔ English अनुवाद · रिविज़न चीट-शीट व माइंडमैप · सिलेबस/बैच प्लानर · सर्टिफिकेट व ID टेम्पलेट · YouTube/क्लास स्टडी समरी</span>
+      <!-- Trust Strip inside normal document flow -->
+      <div id="trust" class="trust" aria-label="Key promises">
+        <div class="container">
+          <ul class="trust__list">
+            <li class="trust__item">
+              <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span data-i18n="trust1">पसंद आए तभी पेमेंट (₹0 एडवांस)</span>
+            </li>
+            <li class="trust__item">
+              <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/>
+              </svg>
+              <span data-i18n="trust2">24 घंटे डिलीवरी (12 घंटे अर्जेंट)</span>
+            </li>
+            <li class="trust__item">
+              <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4L16.5 3.5z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span data-i18n="trust3">हर पेज हाथ से जाँचा हुआ</span>
+            </li>
+            <li class="trust__item">
+              <svg class="trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span data-i18n="trust4">कोई छात्र डेटा नहीं चाहिए</span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: Uncrushed Samples & Interactive Before/After -->
-    <section id="samples" class="section section--printed-blue">
+    <hr class="cmyk-bar" aria-hidden="true">
+
+    <!-- 2. Services (Emerald Graph Paper Wallpaper) -->
+    <section id="services" class="section wp-graph">
       <div class="container">
-        <h2 data-i18n="showcaseTitle">सैंपल और टेम्पलेट स्टाइल</h2>
-        <p class="section__sub" data-i18n="showcaseSub">ऊपर स्लाइडर खिसकाकर पहले और बाद का साफ़ अंतर देखें — नीचे पूरा पेज बिना कटे देखें और ज़ूम करने के लिए क्लिक करें।</p>
+        <div class="section-head-card">
+          <h2 data-i18n="servicesTitle">कोचिंग के लिए हमारी मुख्य सेवाएँ</h2>
+          <p class="section__sub" data-i18n="servicesSub">₹30/पेज से शुरू — साफ़ लेआउट, कम फोटोकॉपी खर्च और आपके कोचिंग की ब्रांडिंग के साथ।</p>
+        </div>
+
+        <div id="services-grid" class="services-grid"></div>
+
+        <div class="services-more-strip">
+          <strong data-i18n="servicesMoreLabel">माँग पर यह भी:</strong>
+          <div id="services-more-chips" class="more-chips"></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="cmyk-bar" aria-hidden="true">
+
+    <!-- 3. Samples (Blueprint Dot Grid Wallpaper) -->
+    <section id="samples" class="section wp-blueprint">
+      <div class="container">
+        <div class="section-head-card">
+          <h2 data-i18n="showcaseTitle">सैंपल और टेम्पलेट स्टाइल</h2>
+          <p class="section__sub" data-i18n="showcaseSub">ऊपर स्लाइडर खिसकाकर पहले और बाद का साफ़ अंतर देखें — नीचे पूरा पेज बिना कटे देखें और ज़ूम करने के लिए क्लिक करें।</p>
+        </div>
 
         <div class="ba-featured">
           <div id="sample-tabs" class="sample-tabs" role="tablist"></div>
           <div class="ba-wrap ba-wrap--wide">
             <div id="ba-stage" class="ba-stage"></div>
           </div>
+          <p class="sample-demo-caption" data-i18n="sampleDemoCaption">प्रदर्शन के लिए बनाए गए सैंपल पेज। दिखाए गए संस्थानों के नाम उदाहरण हैं।</p>
         </div>
 
         <div class="samples-gallery-block">
-          <h3 style="margin-bottom:16px" data-i18n="templatesHeading">पूरे सैंपल पेज देखें (ज़ूम के लिए क्लिक करें)</h3>
+          <h3 class="gallery-heading" data-i18n="templatesHeading">पूरे सैंपल पेज देखें (ज़ूम के लिए क्लिक करें)</h3>
           <div id="template-grid" class="gallery-grid--spacious"></div>
+          <p class="sample-demo-caption" data-i18n="sampleDemoCaption">प्रदर्शन के लिए बनाए गए सैंपल पेज। दिखाए गए संस्थानों के नाम उदाहरण हैं।</p>
         </div>
       </div>
     </section>
 
-    <!-- Section 3: Unified 3-Tab Studio Workbench (Pricing | Clean 2-Step Order | Track) -->
-    <section id="workbench" class="section section--alt">
+    <hr class="cmyk-bar" aria-hidden="true">
+
+    <!-- 4. How It Works (OMR Bubble Sheet Wallpaper) -->
+    <section id="how" class="section wp-omr">
       <div class="container">
-        <h2 data-i18n="workbenchTitle">रेट जानें, ऑर्डर करें या स्टेटस देखें</h2>
-        <p class="section__sub" data-i18n="workbenchSub">किफ़ायती रेट, साफ़ ऑर्डर फ़ॉर्म और तुरंत WhatsApp रीडायरेक्ट — सब एक ही जगह।</p>
+        <div class="section-head-card">
+          <h2 data-i18n="howTitle">4 आसान चरणों में काम</h2>
+        </div>
+        <ol class="steps">
+          <li class="card step">
+            <div class="step__head"><span class="step__num">01</span></div>
+            <h3 style="margin:0" data-i18n="step1Title">विवरण भेजें</h3>
+            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step1Desc">सेवा चुनें, नाम-नंबर भरें और WhatsApp पर सामग्री या टॉपिक भेजें।</p>
+          </li>
+          <li class="card step">
+            <div class="step__head"><span class="step__num">02</span></div>
+            <h3 style="margin:0" data-i18n="step2Title">हम तैयार करेंगे</h3>
+            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step2Desc">तैयार करने के बाद हम हर पेज हाथ से जाँचते हैं।</p>
+          </li>
+          <li class="card step">
+            <div class="step__head"><span class="step__num">03</span></div>
+            <h3 style="margin:0" data-i18n="step3Title">प्रीव्यू देखिए</h3>
+            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step3Desc">वॉटरमार्क वाला प्रीव्यू मिलता है। 1–2 सुधार बिल्कुल मुफ़्त।</p>
+          </li>
+          <li class="card step">
+            <div class="step__head"><span class="step__num">04</span></div>
+            <h3 style="margin:0" data-i18n="step4Title">पसंद आए तो पेमेंट</h3>
+            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step4Desc">UPI से पेमेंट करें और तुरंत प्रिंट-रेडी PDF पाएँ।</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <hr class="cmyk-bar" aria-hidden="true">
+
+    <!-- 5. Pricing / Order / Status Workbench (Warm Cream Crimson Stripes Wallpaper) -->
+    <section id="workbench" class="section wp-stripes">
+      <div class="container">
+        <div class="section-head-card">
+          <h2 data-i18n="workbenchTitle">रेट जानें, ऑर्डर करें या स्टेटस देखें</h2>
+          <p class="section__sub" data-i18n="workbenchSub">साफ़ रेट कैलकुलेटर, आसान ऑर्डर फ़ॉर्म और तुरंत WhatsApp रीडायरेक्ट — सब एक ही जगह।</p>
+        </div>
 
         <div class="wb-shell">
           <div class="wb-tabs" role="tablist">
@@ -172,62 +232,41 @@
                       <input type="radio" name="calc-service" value="notes" checked>
                       <span>
                         <span class="radio-card__title" data-i18n="serviceNotes">नोट्स → PDF</span>
-                        <span class="radio-card__meta" data-i18n="serviceNotesMeta">₹12/पेज से • साफ़ लेआउट</span>
-                      </span>
-                    </label>
-                    <label class="radio-card">
-                      <input type="radio" name="calc-service" value="book">
-                      <span>
-                        <span class="radio-card__title" data-i18n="serviceBook">किताब / मॉड्यूल (शुरुआत से)</span>
-                        <span class="radio-card__meta" data-i18n="serviceBookMeta">₹18/पेज से • कवर + इंडेक्स</span>
-                      </span>
-                    </label>
-                    <label class="radio-card">
-                      <input type="radio" name="calc-service" value="qbank">
-                      <span>
-                        <span class="radio-card__title" data-i18n="serviceQbank">कस्टम क्वेश्चन बैंक</span>
-                        <span class="radio-card__meta" data-i18n="serviceQbankMeta">₹119 / 100 प्रश्न • हल सहित</span>
-                      </span>
-                    </label>
-                    <label class="radio-card">
-                      <input type="radio" name="calc-service" value="test">
-                      <span>
-                        <span class="radio-card__title" data-i18n="serviceTest">टेस्ट पेपर / DPP</span>
-                        <span class="radio-card__meta" data-i18n="serviceTestMeta">₹25/पेज से • उत्तर-कुंजी सहित</span>
-                      </span>
-                    </label>
-                    <label class="radio-card">
-                      <input type="radio" name="calc-service" value="ppt">
-                      <span>
-                        <span class="radio-card__title" data-i18n="servicePpt">प्रेजेंटेशन / PPT स्लाइड्स</span>
-                        <span class="radio-card__meta" data-i18n="servicePptMeta">₹15/स्लाइड • स्मार्टबोर्ड रेडी</span>
-                      </span>
-                    </label>
-                    <label class="radio-card">
-                      <input type="radio" name="calc-service" value="poster">
-                      <span>
-                        <span class="radio-card__title" data-i18n="servicePoster">पोस्टर / बैनर / पैम्फलेट</span>
-                        <span class="radio-card__meta" data-i18n="servicePosterMeta">₹79/डिज़ाइन • एडमिशन व रिज़ल्ट</span>
+                        <span class="radio-card__meta" data-i18n="serviceNotesMeta">₹30/पेज से • साफ़ लेआउट</span>
                       </span>
                     </label>
                     <label class="radio-card">
                       <input type="radio" name="calc-service" value="mcq">
                       <span>
                         <span class="radio-card__title" data-i18n="serviceMcq">MCQ पैक</span>
-                        <span class="radio-card__meta" data-i18n="serviceMcqMeta">₹99 / 100 MCQ • बंडल रेट</span>
+                        <span class="radio-card__meta" data-i18n="serviceMcqMeta">₹250 / 100 MCQ • बंडल रेट</span>
+                      </span>
+                    </label>
+                    <label class="radio-card">
+                      <input type="radio" name="calc-service" value="test">
+                      <span>
+                        <span class="radio-card__title" data-i18n="serviceTest">टेस्ट पेपर / DPP</span>
+                        <span class="radio-card__meta" data-i18n="serviceTestMeta">₹75/पेज से • उत्तर-कुंजी सहित</span>
                       </span>
                     </label>
                     <label class="radio-card">
                       <input type="radio" name="calc-service" value="retainer">
                       <span>
                         <span class="radio-card__title" data-i18n="serviceRetainer">मासिक स्टूडियो पार्टनर</span>
-                        <span class="radio-card__meta" data-i18n="serviceRetainerMeta">₹499/माह से • प्राथमिकता सेवा</span>
+                        <span class="radio-card__meta" data-i18n="serviceRetainerMeta">₹1,200/माह से • प्राथमिकता सेवा</span>
+                      </span>
+                    </label>
+                    <label class="radio-card radio-card--full">
+                      <input type="radio" name="calc-service" value="custom">
+                      <span>
+                        <span class="radio-card__title" data-i18n="serviceCustom">कुछ और — कस्टम रेट (WhatsApp)</span>
+                        <span class="radio-card__meta" data-i18n="serviceCustomMeta">किताब, क्वेश्चन बैंक, PPT या पोस्टर</span>
                       </span>
                     </label>
                   </div>
                 </fieldset>
 
-                <div class="form-grid form-grid--2">
+                <div id="calc-qty-speed-row" class="form-grid form-grid--2">
                   <div class="field">
                     <label class="field__label" for="calc-qty" id="calc-qty-label" data-i18n="qtyPagesLabel">पेजों की संख्या</label>
                     <input id="calc-qty" class="input" type="number" inputmode="numeric" min="1" step="1" value="10">
@@ -242,7 +281,7 @@
                       </label>
                       <label class="radio-card" style="padding:10px">
                         <input type="radio" name="calc-speed" value="urgent">
-                        <span class="radio-card__title" id="calc-urgent-label">12 घंटे के अंदर (+₹5/पेज)</span>
+                        <span class="radio-card__title" id="calc-urgent-label">12 घंटे के अंदर (+₹10/पेज)</span>
                       </label>
                     </div>
                   </fieldset>
@@ -305,7 +344,7 @@
               <div id="order-step-1" class="order-card-group">
                 <div class="step-banner">
                   <span class="step-banner__title" data-i18n="orderStep1Badge">चरण 1 / 2 — आपकी जानकारी (अनिवार्य)</span>
-                  <span class="field__hint" style="margin:0" data-i18n="orderReassure">100% सुरक्षित • कोई लॉगिन नहीं</span>
+                  <span class="field__hint" style="margin:0" data-i18n="orderReassure">कोई लॉगिन नहीं</span>
                 </div>
                 <p class="field__hint" style="margin-top:0;margin-bottom:16px" data-i18n="orderStep1Hint">
                   अपना नाम, कोचिंग का नाम और WhatsApp नंबर भरें — कोई लॉगिन या पासवर्ड नहीं चाहिए।
@@ -353,13 +392,10 @@
                   <legend class="field__label" data-i18n="serviceLabel">सेवा चुनिए</legend>
                   <div class="radio-grid radio-grid--services">
                     <label class="radio-card"><input type="radio" name="service" value="notes" checked><span class="radio-card__title" data-i18n="serviceNotes">नोट्स → PDF</span></label>
-                    <label class="radio-card"><input type="radio" name="service" value="book"><span class="radio-card__title" data-i18n="serviceBook">किताब / मॉड्यूल (शुरुआत से)</span></label>
-                    <label class="radio-card"><input type="radio" name="service" value="qbank"><span class="radio-card__title" data-i18n="serviceQbank">कस्टम क्वेश्चन बैंक</span></label>
-                    <label class="radio-card"><input type="radio" name="service" value="test"><span class="radio-card__title" data-i18n="serviceTest">टेस्ट पेपर / DPP</span></label>
-                    <label class="radio-card"><input type="radio" name="service" value="ppt"><span class="radio-card__title" data-i18n="servicePpt">प्रेजेंटेशन / PPT स्लाइड्स</span></label>
-                    <label class="radio-card"><input type="radio" name="service" value="poster"><span class="radio-card__title" data-i18n="servicePoster">पोस्टर / बैनर / पैम्फलेट</span></label>
                     <label class="radio-card"><input type="radio" name="service" value="mcq"><span class="radio-card__title" data-i18n="serviceMcq">MCQ पैक</span></label>
+                    <label class="radio-card"><input type="radio" name="service" value="test"><span class="radio-card__title" data-i18n="serviceTest">टेस्ट पेपर / DPP</span></label>
                     <label class="radio-card"><input type="radio" name="service" value="retainer"><span class="radio-card__title" data-i18n="serviceRetainer">मासिक स्टूडियो पार्टनर</span></label>
+                    <label class="radio-card radio-card--full"><input type="radio" name="service" value="custom"><span class="radio-card__title" data-i18n="serviceCustom">कुछ और — कस्टम रेट (WhatsApp)</span></label>
                   </div>
                 </fieldset>
 
@@ -373,7 +409,7 @@
                     <div id="err-subject" class="field__error" role="alert" hidden></div>
                   </div>
 
-                  <div class="field">
+                  <div id="ord-qty-field" class="field">
                     <label class="field__label" for="ord-qty">
                       <span id="ord-qty-label" data-i18n="qtyPagesLabel">पेजों की संख्या</span> <span class="field__req">*</span>
                     </label>
@@ -402,7 +438,7 @@
                 <div class="form-grid form-grid--2">
                   <fieldset class="field" style="border:0;padding:0;margin-inline:0">
                     <legend class="field__label">
-                      <span data-i18n="fieldClass">कक्षा (वैकल्पिक — पोस्टर/PPT के लिए छोड़ सकते हैं)</span>
+                      <span data-i18n="fieldClass">कक्षा (वैकल्पिक — रिटेनर/कस्टम के लिए छोड़ सकते हैं)</span>
                     </legend>
                     <div class="chip-group">
                       <label class="radio-card" style="padding:8px 14px"><input type="checkbox" name="classes" value="9"><span>9</span></label>
@@ -437,7 +473,7 @@
                     <legend class="field__label" data-i18n="deliveryLabel">डिलीवरी समय</legend>
                     <div class="chip-group">
                       <label class="radio-card" style="padding:8px 12px"><input type="radio" name="speed" value="standard" checked><span data-i18n="deliveryStandard">24 घंटे के अंदर (मुफ़्त)</span></label>
-                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="speed" value="urgent"><span id="ord-urgent-label">12 घंटे के अंदर (+₹5/पेज)</span></label>
+                      <label class="radio-card" style="padding:8px 12px"><input type="radio" name="speed" value="urgent"><span id="ord-urgent-label">12 घंटे के अंदर (+₹10/पेज)</span></label>
                     </div>
                   </fieldset>
                 </div>
@@ -508,34 +544,21 @@
       </div>
     </section>
 
-    <!-- Section 4: Compact 4-Step Process & 2-Column Deduplicated FAQ -->
-    <section id="faq" class="section">
-      <div class="container">
-        <h2 data-i18n="howTitle">4 आसान चरणों में काम</h2>
-        <ol class="steps" style="margin-bottom:40px">
-          <li class="card step">
-            <div class="step__head"><span class="step__num">01</span></div>
-            <h3 style="margin:0" data-i18n="step1Title">विवरण भेजें</h3>
-            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step1Desc">सेवा चुनें, नाम-नंबर भरें और WhatsApp पर सामग्री या टॉपिक भेजें।</p>
-          </li>
-          <li class="card step">
-            <div class="step__head"><span class="step__num">02</span></div>
-            <h3 style="margin:0" data-i18n="step2Title">हम तैयार करेंगे</h3>
-            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step2Desc">AI + हमारे डिज़ाइन टूल्स से तैयार कर हर पेज/स्लाइड खुद प्रूफ़रीड करते हैं।</p>
-          </li>
-          <li class="card step">
-            <div class="step__head"><span class="step__num">03</span></div>
-            <h3 style="margin:0" data-i18n="step3Title">प्रीव्यू देखिए</h3>
-            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step3Desc">वॉटरमार्क वाला प्रीव्यू मिलता है। 1–2 सुधार बिल्कुल मुफ़्त।</p>
-          </li>
-          <li class="card step">
-            <div class="step__head"><span class="step__num">04</span></div>
-            <h3 style="margin:0" data-i18n="step4Title">पसंद आए तो पेमेंट</h3>
-            <p style="margin:0;color:var(--ink-soft);font-size:0.9rem" data-i18n="step4Desc">UPI से पेमेंट करें और तुरंत प्रिंट-रेडी PDF / PPT / पोस्टर पाएँ।</p>
-          </li>
-        </ol>
+    <hr class="cmyk-bar" aria-hidden="true">
 
-        <h2 data-i18n="faqTitle">अक्सर पूछे जाने वाले सवाल</h2>
+    <!-- 6. FAQ (Yellow Legal Pad Wallpaper) + Optional Owner Trust Block -->
+    <section id="faq" class="section wp-legalpad">
+      <div class="container">
+        <!-- Owner Trust Block (rendered ONLY when owner.name and owner.city are filled in config.js) -->
+        <div id="owner-trust" class="card owner-trust-card" hidden>
+          <h3 style="margin:0 0 6px" data-i18n="ownerTrustTitle">अक्षर स्टूडियो के बारे में</h3>
+          <p id="owner-trust-text" style="margin:0;font-weight:600"></p>
+          <p id="owner-trust-tagline" style="margin:6px 0 0;color:var(--ink-soft);font-size:0.9rem" hidden></p>
+        </div>
+
+        <div class="section-head-card">
+          <h2 data-i18n="faqTitle">अक्सर पूछे जाने वाले सवाल</h2>
+        </div>
         <div id="faq-list" class="faq-list--grid"></div>
       </div>
     </section>
@@ -546,15 +569,18 @@
         हम नहीं करते: उत्तर-पुस्तिकाओं की जाँच · विद्यार्थियों का निजी डेटा/मार्क्स लिस्ट · गोपनीय या लाइव बोर्ड पेपर
       </div>
     </div>
+
+    <hr class="cmyk-bar" aria-hidden="true">
   </main>
 
-  <!-- Footer (Public — Zero Admin Links; 5-tap secret trigger on brand name) -->
-  <footer class="footer">
+  <!-- 7. Footer (Ink Navy Dot Print Wallpaper — Zero Admin Links; 5-tap secret trigger on brand name) -->
+  <footer class="footer wp-ink">
     <div class="container footer__grid">
       <div>
         <strong id="footer-brand-trigger" data-brand-name style="cursor:default;user-select:none">अक्षर स्टूडियो</strong>
         <div class="footer__links" style="margin-top:8px">
-          <button type="button" id="footer-upi-btn" class="footer__link-btn"></button>
+          <button type="button" id="footer-upi-btn" class="footer__link-btn" hidden></button>
+          <span id="footer-wa-number" class="footer__meta-text" hidden></span>
           <a id="footer-email-link" class="footer__link-btn" hidden></a>
         </div>
       </div>

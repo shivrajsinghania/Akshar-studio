@@ -28,7 +28,12 @@ export function normalizeOrderCode(raw) {
 
 export function buildWhatsappUrl(message) {
   const brand = getLiveBrand();
-  const num = String(brand.whatsappNumber || "").replace(/[^\d]/g, "");
+  const raw = String(brand.whatsappNumber || "").trim();
+  const num = raw.replace(/[^\d]/g, "");
+  if (!raw || /x/i.test(raw) || !/^91\d{10}$/.test(num)) {
+    console.error("Set BRAND_CONFIG.whatsappNumber");
+    return "#";
+  }
   const encoded = encodeURIComponent(message || "");
   return `https://wa.me/${num}?text=${encoded}`;
 }

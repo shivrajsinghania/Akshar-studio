@@ -1,7 +1,7 @@
 import { FAQ, SERVICES } from "../config.js";
 import { getLiveBrand, getLiveSamples, trackEvent } from "./store.js";
 import { initLang, setLang, pickLang, t, onLangChange } from "./i18n.js";
-import { buildWhatsappUrl, copyToClipboard, showToast } from "./utils.js";
+import { buildWhatsappUrl, copyToClipboard, showToast, escapeHtml } from "./utils.js";
 import { initSlider } from "./slider.js";
 import { initGallery } from "./gallery.js";
 import { initCalculator } from "./calculator.js";
@@ -32,35 +32,53 @@ function renderHeroVisual() {
 
   if (first.before && first.after) {
     beforeBox.innerHTML = `
-      <span class="hero-sheet__badge">${t("heroBeforeLabel")}</span>
-      <img src="${first.before}" alt="${t("heroBeforeLabel")}" style="width:100%;height:100%;object-fit:cover">
+      <span class="hero-sheet__badge">${escapeHtml(t("heroBeforeLabel"))}</span>
+      <img src="${first.before}" alt="${escapeHtml(t("heroBeforeLabel"))}" style="width:100%;height:100%;object-fit:cover">
     `;
     afterBox.innerHTML = `
-      <span class="hero-sheet__badge hero-sheet__badge--after">${t("heroAfterLabel")}</span>
-      <img src="${first.after}" alt="${t("heroAfterLabel")}" style="width:100%;height:100%;object-fit:cover">
+      <span class="hero-sheet__badge hero-sheet__badge--after">${escapeHtml(t("heroAfterLabel"))}</span>
+      <img src="${first.after}" alt="${escapeHtml(t("heroAfterLabel"))}" style="width:100%;height:100%;object-fit:cover">
     `;
   }
 }
 
 function renderServices(onEstimateService, onOrderService) {
   const grid = document.getElementById("services-grid");
+  const chipsContainer = document.getElementById("services-more-chips");
   if (!grid) return;
 
-  grid.innerHTML = SERVICES.map(
-    (srv) => `
+  const featured = SERVICES.filter((s) => s.featured);
+  const nonFeatured = SERVICES.filter((s) => !s.featured);
+
+  grid.innerHTML = featured
+    .map(
+      (srv) => `
     <article class="service-card service-card--${srv.accent || "blue"}">
       <div class="service-card__top">
-        <span class="service-card__badge">${pickLang(srv.badge)}</span>
+        <span class="service-card__badge">${escapeHtml(pickLang(srv.badge))}</span>
       </div>
-      <h3 class="service-card__title">${pickLang(srv.title)}</h3>
-      <p class="service-card__desc">${pickLang(srv.desc)}</p>
+      <h3 class="service-card__title">${escapeHtml(pickLang(srv.title))}</h3>
+      <p class="service-card__desc">${escapeHtml(pickLang(srv.desc))}</p>
       <div class="service-card__actions">
-        <button type="button" class="btn btn--secondary btn--sm" data-srv-estimate="${srv.id}">${t("serviceCardEstimate")}</button>
-        <button type="button" class="btn btn--primary btn--sm" data-srv-order="${srv.id}">${t("serviceCardOrder")}</button>
+        <button type="button" class="btn btn--secondary btn--sm" data-srv-estimate="${srv.id}">${escapeHtml(t("serviceCardEstimate"))}</button>
+        <button type="button" class="btn btn--primary btn--sm" data-srv-order="${srv.id}">${escapeHtml(t("serviceCardOrder"))}</button>
       </div>
     </article>
   `
-  ).join("");
+    )
+    .join("");
+
+  if (chipsContainer) {
+    const brandName = pickLang(getLiveBrand().name);
+    chipsContainer.innerHTML = nonFeatured
+      .map((srv) => {
+        const title = pickLang(srv.title);
+        const msg = `नमस्ते ${brandName}, मुझे "${title}" के लिए कस्टम रेट जानना है।`;
+        const href = buildWhatsappUrl(msg);
+        return `<a class="more-chip" href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>`;
+      })
+      .join("");
+  }
 
   if (!grid.dataset.wired) {
     grid.dataset.wired = "1";
@@ -78,11 +96,40 @@ function renderServices(onEstimateService, onOrderService) {
   }
 }
 
+function renderOwnerTrust() {
+  const section = document.getElementById("owner-trust");
+  const textEl = document.getElementById("owner-trust-text");
+  const tagEl = document.getElementById("owner-trust-tagline");
+  if (!section || !textEl) return;
+
+  const brand = getLiveBrand();
+  const owner = brand.owner || {};
+  const name = String(owner.name || "").trim();
+  const city = String(owner.city || "").trim();
+
+  if (!name || !city) {
+    section.hidden = true;
+    return;
+  }
+
+  const phone = String(owner.phone || brand.whatsappNumber || "").trim();
+  const validPhone = phone && !/x/i.test(phone) ? phone : "";
+  textEl.textContent = validPhone
+    ? t("ownerTrustLine", { name, city, phone: validPhone })
+    : t("ownerTrustLineNoPhone", { name, city });
+
+  const tagline = pickLang(owner.tagline);
+  if (tagEl) {
+    tagEl.textContent = tagline;
+    tagEl.hidden = !tagline;
+  }
+  section.hidden = false;
+}
+
 function renderFaq() {
   const container = document.getElementById("faq-list");
   if (!container) return;
 
-  // Deduplicate by question text so duplicate FAQ rows can never appear
   const seen = new Set();
   const uniqueFaq = FAQ.filter((item) => {
     const key = (item?.q?.en || item?.q?.hi || "").trim().toLowerCase();
@@ -95,8 +142,8 @@ function renderFaq() {
     .map(
       (item) => `
     <details class="faq-item">
-      <summary>${pickLang(item.q)}</summary>
-      <div class="faq-item__body">${pickLang(item.a)}</div>
+      <summary>${escapeHtml(pickLang(item.q))}</summary>
+      <div class="faq-item__body">${escapeHtml(pickLang(item.a))}</div>
     </details>
   `
     )
@@ -168,16 +215,34 @@ function wireMobileBarVisibility() {
   io.observe(workbench);
 }
 
-function wireFooterUpi() {
+function wireFooterContacts() {
   const brand = getLiveBrand();
   const upiBtn = document.getElementById("footer-upi-btn");
   if (upiBtn) {
-    upiBtn.textContent = `UPI: ${brand.upi.id}`;
-    upiBtn.addEventListener("click", async () => {
-      if (await copyToClipboard(brand.upi.id)) {
-        showToast(t("upiCopiedToast"));
-      }
-    });
+    const upiId = String(brand.upi?.id || "").trim();
+    if (upiId) {
+      upiBtn.textContent = `UPI: ${upiId}`;
+      upiBtn.hidden = false;
+      upiBtn.addEventListener("click", async () => {
+        if (await copyToClipboard(upiId)) {
+          showToast(t("upiCopiedToast"));
+        }
+      });
+    } else {
+      upiBtn.hidden = true;
+    }
+  }
+
+  const waNumEl = document.getElementById("footer-wa-number");
+  if (waNumEl) {
+    const rawWa = String(brand.whatsappNumber || "").trim();
+    const digits = rawWa.replace(/[^\d]/g, "");
+    if (rawWa && !/x/i.test(rawWa) && /^91\d{10}$/.test(digits)) {
+      waNumEl.textContent = `WhatsApp: +${digits.slice(0, 2)} ${digits.slice(2, 7)} ${digits.slice(7)}`;
+      waNumEl.hidden = false;
+    } else {
+      waNumEl.hidden = true;
+    }
   }
 
   const emailLink = document.getElementById("footer-email-link");
@@ -250,16 +315,18 @@ function boot() {
 
   renderServices(onEstimateService, onOrderService);
   renderHeroVisual();
+  renderOwnerTrust();
   renderFaq();
   wireWhatsappLinks();
   wireModals();
   wireMobileBarVisibility();
-  wireFooterUpi();
+  wireFooterContacts();
   wireHiddenAdminAccess();
 
   onLangChange(() => {
     renderServices(onEstimateService, onOrderService);
     renderHeroVisual();
+    renderOwnerTrust();
     renderFaq();
     wireWhatsappLinks();
   });

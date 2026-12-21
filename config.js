@@ -7,28 +7,36 @@
 export const BRAND_CONFIG = {
   name: { en: "Akshar Studio", hi: "अक्षर स्टूडियो" },
   tagline: {
-    en: "Complete Digital Content & Print-Ready Workplace for Coaching Institutes",
-    hi: "कोचिंग संस्थानों के लिए संपूर्ण डिजिटल कंटेंट और प्रिंट-रेडी स्टूडियो"
+    en: "Clean, Compact, Print-Ready PDFs for Coaching Institutes",
+    hi: "कोचिंग संस्थानों के लिए साफ़, छोटे और प्रिंट-रेडी PDF"
   },
-  // Digits only with country code (e.g. "919876543210") — update with your real WhatsApp number
-  whatsappNumber: "91XXXXXXXXXX",
+  // TODO_OWNER: Replace with your real 12-digit WhatsApp number starting with 91 (e.g. "919876543210")
+  whatsappNumber: "",
   whatsappDefaultText: {
-    hi: "नमस्ते Akshar Studio, मुझे अपने कोचिंग के लिए नोट्स/बुक/क्वेश्चन बैंक/पोस्टर/प्रेजेंटेशन बनवाना है। कृपया जानकारी दें।",
-    en: "Hello Akshar Studio, I want to get notes, books, question banks, posters or presentations created for my coaching institute. Please share details."
+    hi: "नमस्ते Akshar Studio, मुझे अपने कोचिंग के लिए नोट्स, MCQ या टेस्ट पेपर बनवाना है। कृपया जानकारी दें।",
+    en: "Hello Akshar Studio, I want to get notes, MCQs or test papers prepared for my coaching institute. Please share details."
   },
   email: "",
+  // TODO_OWNER: Fill in your real name, city and WhatsApp number to show the "About" trust block
+  owner: {
+    name: "",
+    city: "",
+    tagline: { hi: "", en: "" },
+    phone: ""
+  },
   upi: {
-    id: "aksharstudio@upi",
+    // TODO_OWNER: Replace with your real UPI ID (e.g. "yourname@okaxis")
+    id: "",
+    // TODO_OWNER: Replace with your real UPI payee name
     payeeName: "Akshar Studio",
+    // TODO_OWNER: Replace with your real UPI QR image path (e.g. "/assets/upi-qr-real.png")
     qrImage: "/assets/upi-qr.svg"
   },
   payments: { mode: "upi_manual" },
   backend: {
+    // TODO_OWNER: Paste your deployed Google Apps Script Web App URL here
     ordersEndpoint: "",
     timeoutMs: 10000
-  },
-  admin: {
-    defaultPin: "1234"
   },
   features: {
     formUpload: false,
@@ -47,8 +55,8 @@ export const BRAND_CONFIG = {
 
 export const RATES = {
   currency: "INR",
-  minimumOrder: 49,
-  notes: { clean: 12, heavy: 18 },
+  minimumOrder: 150,
+  notes: { clean: 30, heavy: 40 },
   book: { clean: 18, heavy: 25, min: 149 },
   qbank: {
     perQuestion: 1.2,
@@ -61,34 +69,34 @@ export const RATES = {
     overflowFrom: 500
   },
   mcq: {
-    perQuestion: 1,
+    perQuestion: 2.5,
     bundles: [
-      { upTo: 100, price: 99 },
-      { upTo: 150, price: 139 },
-      { upTo: 200, price: 179 }
+      { upTo: 100, price: 250 },
+      { upTo: 150, price: 330 },
+      { upTo: 200, price: 400 }
     ],
-    overflowPerQuestion: 0.8,
+    overflowPerQuestion: 2.0,
     overflowFrom: 200
   },
-  test: { perPage: 25, min: 49, max4Pages: 99 },
+  test: { perPage: 75, min: 150, max4Pages: 300 },
   ppt: { perSlide: 15, min: 99 },
   poster: { perDesign: 79 },
   retainer: {
     tiers: [
-      { pages: 40, price: 499 },
-      { pages: 60, price: 699 },
-      { pages: 80, price: 899 }
+      { pages: 40, price: 1200 },
+      { pages: 60, price: 1700 },
+      { pages: 80, price: 2200 }
     ],
-    extraPerPage: 10
+    extraPerPage: 30
   },
   urgent: {
-    notesPerPage: 5,
-    bookPerPage: 5,
-    mcqFlat: 40,
-    qbankFlat: 50,
-    testFlat: 40,
-    pptFlat: 40,
-    posterFlat: 30,
+    notesPerPage: 10,
+    bookPerPage: 10,
+    mcqFlat: 100,
+    qbankFlat: 100,
+    testFlat: 100,
+    pptFlat: 100,
+    posterFlat: 50,
     retainer: 0
   },
   brandingSetup: { firstOrder: 0, repeat: 0 },
@@ -107,91 +115,99 @@ export const RATES = {
 export const SERVICES = [
   {
     id: "notes",
+    featured: true,
     accent: "blue",
-    badge: { hi: "₹12/पेज से", en: "From ₹12/page" },
+    badge: { hi: "₹30/पेज से", en: "From ₹30/page" },
     title: { hi: "नोट्स → ब्रांडेड PDF", en: "Notes → Branded PDF" },
     desc: {
-      hi: "हाथ से लिखे नोट्स या स्कैन को साफ़, कम-पेज, आपके कोचिंग के नाम वाले प्रिंट-रेडी PDF में बदलें।",
-      en: "Turn handwritten notes or scans into compact, print-ready PDFs with your institute branding."
+      hi: "हाथ से लिखे नोट्स या स्कैन को आपके लोगो वाले साफ़ प्रिंट-रेडी PDF में बदलें।",
+      en: "Turn handwritten notes or scans into compact, print-ready branded PDFs."
     },
     defaultQty: 10
   },
   {
-    id: "book",
+    id: "mcq",
+    featured: true,
     accent: "red",
-    badge: { hi: "₹18/पेज से", en: "From ₹18/page" },
-    title: { hi: "पूरी किताब / मॉड्यूल निर्माण", en: "Book & Module from Scratch" },
+    badge: { hi: "₹250 / 100 MCQ", en: "₹250 / 100 MCQs" },
+    title: { hi: "MCQ पैक और क्विज़ सेट", en: "MCQ Packs & Quiz Sets" },
     desc: {
-      hi: "जीरो से पूरी कोचिंग बुक, स्टडी मॉड्यूल, वर्कबुक या फ़ॉर्मूला हैंडबुक — कवर, इंडेक्स और प्रिंट लेआउट सहित।",
-      en: "Complete coaching books, study modules, workbooks or formula handbooks from scratch — with cover & index."
-    },
-    defaultQty: 20
-  },
-  {
-    id: "qbank",
-    accent: "green",
-    badge: { hi: "₹119 / 100 प्रश्न", en: "₹119 / 100 Qs" },
-    title: { hi: "कस्टम क्वेश्चन बैंक", en: "Custom Question Bank" },
-    desc: {
-      hi: "अध्याय-वार, Easy/Medium/Hard स्तर, PYQ और विस्तृत हल के साथ शुरुआत से कस्टम क्वेश्चन बैंक।",
-      en: "Built from scratch: chapter-wise, difficulty-graded, PYQs, MCQs & detailed step-by-step solutions."
+      hi: "2-कॉलम कॉम्पैक्ट 4-विकल्प वाले MCQ सेट और अलग उत्तर-कुंजी।",
+      en: "Compact 2-column 4-option MCQ packs with separate answer keys."
     },
     defaultQty: 100
   },
   {
     id: "test",
+    featured: true,
     accent: "amber",
-    badge: { hi: "₹25/पेज से", en: "From ₹25/page" },
+    badge: { hi: "₹75/पेज से", en: "From ₹75/page" },
     title: { hi: "टेस्ट पेपर, DPP व उत्तर-कुंजी", en: "Test Papers, DPP & Keys" },
     desc: {
-      hi: "बोर्ड पैटर्न टेस्ट पेपर, साप्ताहिक परीक्षा, OMR-रेडी शीट और Daily Practice Problems (DPP)।",
-      en: "Board-pattern exam papers, weekly tests, OMR-ready sets and Daily Practice Problems (DPP)."
+      hi: "बोर्ड पैटर्न टेस्ट पेपर, साप्ताहिक परीक्षा और Daily Practice Problems (DPP)।",
+      en: "Board-pattern exam papers, weekly tests and Daily Practice Problems."
     },
     defaultQty: 4
   },
   {
-    id: "ppt",
-    accent: "indigo",
-    badge: { hi: "₹15/स्लाइड से", en: "From ₹15/slide" },
-    title: { hi: "प्रेजेंटेशन और टीचिंग स्लाइड्स", en: "Presentations & Teaching Slides" },
+    id: "retainer",
+    featured: true,
+    accent: "green",
+    badge: { hi: "₹1,200/माह से", en: "From ₹1,200/mo" },
+    title: { hi: "मासिक स्टूडियो पार्टनर", en: "Monthly Studio Partner" },
     desc: {
-      hi: "स्मार्टबोर्ड, क्लासरूम या YouTube लेक्चर के लिए आकर्षक, साफ़ और ब्रांडेड PPT / PDF स्लाइड्स।",
-      en: "Crisp, branded PPTX & PDF slides designed for smartboards, classrooms and YouTube classes."
+      hi: "हर महीने 40–80 पेज का पक्का पैकेज और 12 घंटे प्राथमिकता डिलीवरी शामिल।",
+      en: "Fixed monthly 40–80 page plans with priority 12-hour delivery included."
+    },
+    defaultQty: 40
+  },
+  {
+    id: "book",
+    featured: false,
+    accent: "red",
+    badge: { hi: "कस्टम रेट", en: "Custom quote" },
+    title: { hi: "किताबें और मॉड्यूल", en: "Books & modules" },
+    desc: {
+      hi: "जीरो से पूरी कोचिंग बुक, स्टडी मॉड्यूल या फ़ॉर्मूला हैंडबुक।",
+      en: "Complete coaching books, study modules or formula handbooks from scratch."
+    },
+    defaultQty: 20
+  },
+  {
+    id: "qbank",
+    featured: false,
+    accent: "green",
+    badge: { hi: "कस्टम रेट", en: "Custom quote" },
+    title: { hi: "क्वेश्चन बैंक", en: "Question banks" },
+    desc: {
+      hi: "अध्याय-वार, PYQ और विस्तृत हल के साथ कस्टम क्वेश्चन बैंक।",
+      en: "Chapter-wise custom question banks with PYQs and detailed solutions."
+    },
+    defaultQty: 100
+  },
+  {
+    id: "ppt",
+    featured: false,
+    accent: "indigo",
+    badge: { hi: "कस्टम रेट", en: "Custom quote" },
+    title: { hi: "प्रेजेंटेशन", en: "Presentations" },
+    desc: {
+      hi: "स्मार्टबोर्ड, क्लासरूम या YouTube लेक्चर के लिए ब्रांडेड PPT स्लाइड्स।",
+      en: "Branded PPT slides designed for smartboards, classrooms and YouTube."
     },
     defaultQty: 10
   },
   {
     id: "poster",
+    featured: false,
     accent: "teal",
-    badge: { hi: "₹79/डिज़ाइन", en: "₹79/design" },
-    title: { hi: "पोस्टर, बैनर और पैम्फलेट", en: "Posters, Banners & Flyers" },
+    badge: { hi: "कस्टम रेट", en: "Custom quote" },
+    title: { hi: "पोस्टर और बैनर", en: "Posters" },
     desc: {
-      hi: "एडमिशन पोस्टर, टॉपर रिज़ल्ट बैनर, नए बैच का विज्ञापन, व्हाट्सएप/इंस्टा क्रिएटिव और ब्रोशर।",
-      en: "Admission posters, topper result banners, batch launch flyers, WhatsApp/Instagram creatives & brochures."
+      hi: "एडमिशन पोस्टर, टॉपर रिज़ल्ट बैनर और नए बैच के क्रिएटिव।",
+      en: "Admission posters, topper result banners and batch launch flyers."
     },
     defaultQty: 1
-  },
-  {
-    id: "mcq",
-    accent: "blue",
-    badge: { hi: "₹99 / 100 MCQ", en: "₹99 / 100 MCQs" },
-    title: { hi: "MCQ पैक और क्विज़ सेट", en: "MCQ Packs & Quiz Sets" },
-    desc: {
-      hi: "तेज़ प्रैक्टिस के लिए 2-कॉलम कॉम्पैक्ट 4-विकल्प वाले MCQ सेट और अलग उत्तर-कुंजी।",
-      en: "Compact 2-column 4-option MCQ packs with clean numbering and separate answer key."
-    },
-    defaultQty: 100
-  },
-  {
-    id: "retainer",
-    accent: "green",
-    badge: { hi: "₹499/माह से", en: "From ₹499/mo" },
-    title: { hi: "मासिक स्टूडियो पार्टनर", en: "Monthly Studio Partner" },
-    desc: {
-      hi: "नोट्स, टेस्ट, पोस्टर और स्लाइड्स — हर महीने प्राथमिकता के साथ आपके कोचिंग का पूरा कंटेंट काम।",
-      en: "All-in-one monthly plan for notes, tests, posters and slides with priority 12h delivery included."
-    },
-    defaultQty: 40
   }
 ];
 
@@ -203,9 +219,9 @@ export const SAMPLES = [
       en: "Compact History MCQ Notes"
     },
     tags: ["hi"],
-    before: "/assets/samples/history-before.jpg",
-    after: "/assets/samples/history-after.jpg",
-    thumb: "/assets/samples/history-after.jpg",
+    before: "/assets/samples/history-mcq-before.jpg",
+    after: "/assets/samples/history-mcq-after.jpg",
+    thumb: "/assets/samples/history-mcq-thumb.jpg",
     description: {
       hi: "दो-कॉलम कॉम्पैक्ट लेआउट — कम पेज, कम फोटोकॉपी खर्च।",
       en: "Two-column compact layout — fewer pages, lower photocopy cost."
@@ -214,13 +230,13 @@ export const SAMPLES = [
   {
     id: "science-formula",
     title: {
-      hi: "विज्ञान फ़ॉर्मूला शीट",
-      en: "Science Formula Sheet"
+      hi: "भौतिकी फ़ॉर्मूला शीट (द्विभाषी)",
+      en: "Physics Formula Sheet (Bilingual)"
     },
     tags: ["hi", "en"],
-    before: "/assets/samples/science-before.jpg",
-    after: "/assets/samples/science-after.jpg",
-    thumb: "/assets/samples/science-after.jpg",
+    before: "/assets/samples/science-formula-before.jpg",
+    after: "/assets/samples/science-formula-after.jpg",
+    thumb: "/assets/samples/science-formula-thumb.jpg",
     description: {
       hi: "साफ़ गणितीय समीकरण, बॉक्स किए हुए सूत्र और SI मात्रक तालिका।",
       en: "Crisp equations, boxed formulas and SI units table."
@@ -235,22 +251,22 @@ export const SAMPLES = [
     tags: ["hi"],
     before: "/assets/samples/hindi-test-before.jpg",
     after: "/assets/samples/hindi-test-after.jpg",
-    thumb: "/assets/samples/hindi-test-after.jpg",
+    thumb: "/assets/samples/hindi-test-thumb.jpg",
     description: {
-      hi: "बोर्ड पैटर्न हेडर, रोल नंबर बॉक्स और उत्तर-कुंजी सहित।",
-      en: "Board-pattern header, roll number box and answer key."
+      hi: "बोर्ड पैटर्न हेडर, खंड-वार प्रश्न और शिक्षक उत्तर-कुंजी सहित।",
+      en: "Board-pattern header, section-wise questions and teacher answer key."
     }
   },
   {
     id: "bilingual-dpp",
     title: {
-      hi: "द्विभाषी कोचिंग DPP",
-      en: "Bilingual Coaching DPP"
+      hi: "द्विभाषी गणित DPP (Quadratic Eq.)",
+      en: "Bilingual Maths DPP (Quadratic Eq.)"
     },
     tags: ["bilingual"],
     before: "/assets/samples/bilingual-dpp-before.jpg",
     after: "/assets/samples/bilingual-dpp-after.jpg",
-    thumb: "/assets/samples/bilingual-dpp-after.jpg",
+    thumb: "/assets/samples/bilingual-dpp-thumb.jpg",
     description: {
       hi: "हिंदी और English दोनों माध्यम के छात्रों के लिए एक ही शीट।",
       en: "One clean sheet for both Hindi and English medium students."
@@ -294,15 +310,15 @@ export const FAQ = [
       en: "Do you only type notes, or also build books, question banks, posters & PPTs?"
     },
     a: {
-      hi: "हम कोचिंग का पूरा डिजिटल काम करते हैं — शुरुआत से किताब/मॉड्यूल निर्माण, कस्टम क्वेश्चन बैंक, टेस्ट पेपर, स्मार्टबोर्ड PPT स्लाइड्स, एडमिशन/रिज़ल्ट पोस्टर, ब्रोशर और द्विभाषी अनुवाद।",
-      en: "We are a complete coaching studio — books & study modules from scratch, custom question banks with solutions, test papers, smartboard/YouTube PPT slides, admission & result posters, brochures, and bilingual translation."
+      hi: "नोट्स, MCQ पैक और टेस्ट पेपर हमारी मुख्य सेवाएँ हैं। माँग पर हम किताबें/मॉड्यूल, क्वेश्चन बैंक, स्मार्टबोर्ड प्रेजेंटेशन और पोस्टर भी कस्टम रेट पर तैयार करते हैं।",
+      en: "Notes, MCQ packs and test papers are our core services. On request, we also build books & modules, question banks, presentations and posters on custom quotes."
     }
   },
   {
     q: { hi: "हिंदी और गणित के फ़ॉर्मूला ठीक आएँगे?", en: "Will Hindi text and maths formulas be accurate?" },
     a: {
-      hi: "AI और आधुनिक टूल्स से तैयार करने के बाद हम हर पेज खुद जाँचते हैं। गलती दिखे तो 1–2 सुधार बिल्कुल मुफ़्त।",
-      en: "After AI-assisted drafting, we proofread every page by hand. 1–2 corrections are completely free."
+      hi: "तैयार करने के बाद हम हर पेज हाथ से जाँचते हैं। गलती दिखे तो 1–2 सुधार बिल्कुल मुफ़्त।",
+      en: "Every page is checked by hand before delivery. 1–2 corrections are completely free."
     }
   },
   {
@@ -340,8 +356,8 @@ export const FAQ = [
 
 export const STRINGS = {
   hi: {
-    pageTitle: "अक्षर स्टूडियो — कोचिंग संस्थानों का संपूर्ण डिजिटल कंटेंट स्टूडियो",
-    metaDesc: "नोट्स से PDF, शुरुआत से किताब व क्वेश्चन बैंक, टेस्ट पेपर, PPT स्लाइड्स और एडमिशन पोस्टर — 24 घंटे में आपके कोचिंग के नाम से। पहले प्रीव्यू, फिर पेमेंट।",
+    pageTitle: "अक्षर स्टूडियो — कोचिंग के लिए साफ़, छोटे और प्रिंट-रेडी PDF",
+    metaDesc: "हाथ से लिखे नोट्स या स्कैन को 24 घंटे में आपके कोचिंग के लोगो और फोन नंबर वाले प्रिंट-रेडी PDF में बदलें। ₹30/पेज से। पहले प्रीव्यू, फिर पेमेंट।",
     skipToContent: "मुख्य सामग्री पर जाएँ",
     navServices: "सेवाएँ",
     navSamples: "सैंपल",
@@ -352,10 +368,10 @@ export const STRINGS = {
     mobileWhatsapp: "WhatsApp",
     mobileOrder: "ऑर्डर करें",
 
-    heroEyebrow: "पहले प्रीव्यू देखिए, फिर पेमेंट • ₹49 से शुरू",
-    heroTitleBefore: "आपके कोचिंग का पूरा कंटेंट स्टूडियो — ",
-    heroTitleHighlight: "नोट्स, किताबें, क्वेश्चन बैंक, PPT और पोस्टर",
-    heroSub: "सिर्फ़ टाइपिंग नहीं — अब हाथ से लिखे नोट्स से PDF, शुरुआत से पूरी किताब व कस्टम क्वेश्चन बैंक, स्मार्टबोर्ड प्रेजेंटेशन और एडमिशन पोस्टर सब एक ही जगह। 24 घंटे में तैयार, कम कीमत में।",
+    heroEyebrow: "पहले प्रीव्यू देखिए, फिर पेमेंट",
+    heroTitleBefore: "आपके नोट्स, आपके कोचिंग के नाम से — ",
+    heroTitleHighlight: "साफ़, छोटे और प्रिंट-रेडी PDF",
+    heroSub: "हाथ से लिखे नोट्स या स्कैन हमें भेजिए। 24 घंटे में आपके लोगो और फोन नंबर वाला PDF तैयार। पसंद आए तभी पेमेंट।",
     heroCtaPrimary: "मुफ़्त प्रीव्यू व ऑर्डर करें",
     heroCtaSecondary: "WhatsApp पर सीधे बात करें",
     heroBeforeLabel: "पहले (कच्चा स्कैन)",
@@ -364,18 +380,18 @@ export const STRINGS = {
 
     trust1: "पसंद आए तभी पेमेंट (₹0 एडवांस)",
     trust2: "24 घंटे डिलीवरी (12 घंटे अर्जेंट)",
-    trust3: "AI + इंसान द्वारा 100% प्रूफ़रीड",
-    trust4: "कम रेट • कोई छात्र डेटा नहीं चाहिए",
+    trust3: "हर पेज हाथ से जाँचा हुआ",
+    trust4: "कोई छात्र डेटा नहीं चाहिए",
 
-    servicesTitle: "कोचिंग के लिए संपूर्ण डिजिटल वर्कप्लेस",
-    servicesSub: "नोट्स टाइपिंग से लेकर पूरी किताब, कस्टम क्वेश्चन बैंक, PPT स्लाइड्स और पोस्टर तक — हर ज़रूरी कंटेंट आपके कोचिंग की ब्रांडिंग के साथ।",
-    servicesMoreLabel: "इसके अलावा भी उपलब्ध:",
-    servicesMoreItems: "हिंदी ↔ English अनुवाद · रिविज़न चीट-शीट व माइंडमैप · सिलेबस/बैच प्लानर · सर्टिफिकेट व ID टेम्पलेट · YouTube/क्लास स्टडी समरी",
+    servicesTitle: "कोचिंग के लिए हमारी मुख्य सेवाएँ",
+    servicesSub: "₹30/पेज से शुरू — साफ़ लेआउट, कम फोटोकॉपी खर्च और आपके कोचिंग की ब्रांडिंग के साथ।",
+    servicesMoreLabel: "माँग पर यह भी:",
     serviceCardEstimate: "रेट देखें",
     serviceCardOrder: "ऑर्डर करें",
 
     showcaseTitle: "सैंपल और टेम्पलेट स्टाइल",
     showcaseSub: "ऊपर स्लाइडर खिसकाकर पहले और बाद का साफ़ अंतर देखें — नीचे पूरा पेज बिना कटे देखें और ज़ूम करने के लिए क्लिक करें।",
+    sampleDemoCaption: "प्रदर्शन के लिए बनाए गए सैंपल पेज। दिखाए गए संस्थानों के नाम उदाहरण हैं।",
     baBefore: "पहले",
     baAfter: "बाद में",
     baSliderAria: "पहले और बाद में तुलना स्लाइडर",
@@ -391,7 +407,7 @@ export const STRINGS = {
     lightboxZoomHint: "बड़ा देखने के लिए पिंच-ज़ूम करें",
 
     workbenchTitle: "रेट जानें, ऑर्डर करें या स्टेटस देखें",
-    workbenchSub: "किफ़ायती रेट, साफ़ ऑर्डर फ़ॉर्म और तुरंत WhatsApp रीडायरेक्ट — सब एक ही जगह।",
+    workbenchSub: "साफ़ रेट कैलकुलेटर, आसान ऑर्डर फ़ॉर्म और तुरंत WhatsApp रीडायरेक्ट — सब एक ही जगह।",
     tabPricing: "1. रेट कैलकुलेटर",
     tabOrder: "2. ऑर्डर भेजें",
     tabStatus: "3. ऑर्डर स्टेटस / प्रीव्यू",
@@ -399,21 +415,25 @@ export const STRINGS = {
     calcDisclaimer: "यह अंदाज़ा है। सामग्री देखने के बाद WhatsApp पर फ़ाइनल रेट पक्का होगा।",
     serviceLabel: "सेवा चुनिए",
     serviceNotes: "नोट्स → PDF",
-    serviceNotesMeta: "₹12/पेज से • साफ़ लेआउट",
-    serviceBook: "किताब / मॉड्यूल (शुरुआत से)",
-    serviceBookMeta: "₹18/पेज से • कवर + इंडेक्स",
+    serviceNotesMeta: "₹30/पेज से • साफ़ लेआउट",
+    serviceBook: "किताब / मॉड्यूल",
+    serviceBookMeta: "कस्टम रेट • WhatsApp",
     serviceQbank: "कस्टम क्वेश्चन बैंक",
-    serviceQbankMeta: "₹119 / 100 प्रश्न • हल सहित",
+    serviceQbankMeta: "कस्टम रेट • WhatsApp",
     serviceTest: "टेस्ट पेपर / DPP",
-    serviceTestMeta: "₹25/पेज से • उत्तर-कुंजी सहित",
-    servicePpt: "प्रेजेंटेशन / PPT स्लाइड्स",
-    servicePptMeta: "₹15/स्लाइड • स्मार्टबोर्ड रेडी",
-    servicePoster: "पोस्टर / बैनर / पैम्फलेट",
-    servicePosterMeta: "₹79/डिज़ाइन • एडमिशन व रिज़ल्ट",
+    serviceTestMeta: "₹75/पेज से • उत्तर-कुंजी सहित",
+    servicePpt: "प्रेजेंटेशन / PPT",
+    servicePptMeta: "कस्टम रेट • WhatsApp",
+    servicePoster: "पोस्टर / बैनर",
+    servicePosterMeta: "कस्टम रेट • WhatsApp",
     serviceMcq: "MCQ पैक",
-    serviceMcqMeta: "₹99 / 100 MCQ • बंडल रेट",
+    serviceMcqMeta: "₹250 / 100 MCQ • बंडल रेट",
     serviceRetainer: "मासिक स्टूडियो पार्टनर",
-    serviceRetainerMeta: "₹499/माह से • प्राथमिकता सेवा",
+    serviceRetainerMeta: "₹1,200/माह से • प्राथमिकता सेवा",
+    serviceCustom: "कुछ और — कस्टम रेट (WhatsApp)",
+    serviceCustomMeta: "किताब, क्वेश्चन बैंक, PPT या पोस्टर",
+    calcCustomMsg: "किताब, क्वेश्चन बैंक, PPT या पोस्टर के लिए WhatsApp पर सीधे कस्टम रेट पूछें।",
+    calcCustomBtn: "WhatsApp पर कस्टम रेट पूछें",
     qtyPagesLabel: "पेजों की संख्या",
     qtyQuestionsLabel: "प्रश्नों की संख्या",
     qtySlidesLabel: "स्लाइड्स की संख्या",
@@ -450,11 +470,11 @@ export const STRINGS = {
     orderStep1Hint: "अपना नाम, कोचिंग का नाम और WhatsApp नंबर भरें — कोई लॉगिन या पासवर्ड नहीं चाहिए।",
     orderContinueBtn: "आगे बढ़ें (काम का विवरण) →",
     orderBackBtn: "← वापस जाएँ",
-    orderReassure: "100% सुरक्षित • कोई लॉगिन नहीं",
+    orderReassure: "कोई लॉगिन नहीं",
     fieldDirector: "आपका नाम",
     fieldDirectorPh: "जैसे: राजेश कुमार",
     fieldCoaching: "कोचिंग / संस्थान का नाम",
-    fieldCoachingPh: "जैसे: संकल्प कोचिंग सेंटर",
+    fieldCoachingPh: "जैसे: विद्या कोचिंग सेंटर",
     fieldPhone: "आपका WhatsApp नंबर",
     fieldPhonePh: "10 अंकों का मोबाइल नंबर",
     fieldBoard: "बोर्ड / परीक्षा",
@@ -462,9 +482,9 @@ export const STRINGS = {
     boardCbse: "CBSE",
     boardComp: "Competitive (SSC / Railway / NEET / JEE)",
     boardOther: "अन्य / सामान्य",
-    fieldClass: "कक्षा (वैकल्पिक — पोस्टर/PPT के लिए छोड़ सकते हैं)",
+    fieldClass: "कक्षा (वैकल्पिक — रिटेनर/कस्टम के लिए छोड़ सकते हैं)",
     fieldSubject: "विषय / टॉपिक",
-    fieldSubjectPh: "जैसे: विज्ञान, इतिहास, गणित, नया बैच पोस्टर",
+    fieldSubjectPh: "जैसे: विज्ञान, इतिहास, गणित",
     fieldMedium: "माध्यम",
     mediumHi: "हिंदी",
     mediumEn: "English",
@@ -476,7 +496,7 @@ export const STRINGS = {
     materialUpload: "फ़ाइल यहाँ अपलोड करूँगा",
     fieldFiles: "फ़ाइलें चुनें (अधिकतम 10 फ़ाइल, 15 MB कुल)",
     fieldNotes: "अतिरिक्त निर्देश / कस्टमाइज़ेशन (वैकल्पिक)",
-    fieldNotesPh: "जैसे: चैप्टर का नाम, रंग, दो कॉलम, कवर पेज चाहिए, हर पेज पर फोन नंबर...",
+    fieldNotesPh: "जैसे: चैप्टर का नाम, रंग, दो कॉलम, हर पेज पर फोन नंबर...",
     consentText: "मैं पुष्टि करता/करती हूँ कि इसमें विद्यार्थियों का निजी डेटा या गोपनीय बोर्ड पेपर नहीं है।",
     orderSubmitWa: "ऑर्डर पक्का करें और WhatsApp खोलें",
     orderSubmit: "सिर्फ़ ऑर्डर कोड बनाएँ",
@@ -492,11 +512,12 @@ export const STRINGS = {
     errFilesSize: "कुल फ़ाइल साइज़ 15 MB से कम होना चाहिए (अधिकतम 10 फ़ाइलें)।",
     orderSuccessTitle: "ऑर्डर दर्ज हो गया!",
     orderSuccessHelp: "यह कोड संभालकर रखिए। नीचे दिए बटन से तुरंत WhatsApp पर पूरा विवरण भेजें — प्रीव्यू देखने के लिए यही कोड और फोन के आख़िरी 4 अंक काम आएँगे।",
+    orderLocalOnlyMsg: "ऑर्डर अभी सिर्फ़ इस फोन में सेव हुआ है। कृपया इसे WhatsApp पर भेजें ताकि हमें मिल सके।",
     copyCode: "कोड कॉपी करें",
     copiedToast: "कोड कॉपी हो गया",
     sendOnWhatsapp: "WhatsApp पर विवरण भेजें",
     newOrderBtn: "नया ऑर्डर करें",
-    orderFailMsg: "आपका ऑर्डर लोकल सेव हो गया है और आप सीधे WhatsApp पर भेज सकते हैं।",
+    orderFailMsg: "ऑर्डर अभी सिर्फ़ इस फोन में सेव हुआ है। कृपया इसे WhatsApp पर भेजें ताकि हमें मिल सके।",
     retrySubmit: "दोबारा कोशिश करें",
 
     statusSub: "अपना ऑर्डर कोड और WhatsApp नंबर के आख़िरी 4 अंक डालें।",
@@ -509,6 +530,7 @@ export const STRINGS = {
     statusErrInput: "सही ऑर्डर कोड और 4 अंक डालें।",
     statusThrottled: "बहुत बार कोशिश हो गई। कृपया 60 सेकंड बाद दोबारा जाँचें।",
     statusNetworkErr: "स्टेटस जाँचने में दिक्कत हुई। कृपया थोड़ी देर बाद कोशिश करें।",
+    statusLocalOnlyMsg: "यह ऑर्डर इसी डिवाइस पर बना था और अभी हमारे सर्वर तक नहीं पहुँचा है। कृपया इसे WhatsApp पर भेजें।",
     status_received: "ऑर्डर मिल गया है। हम सामग्री देख रहे हैं।",
     status_in_progress: "आपका काम तैयार हो रहा है।",
     status_preview_ready: "प्रीव्यू तैयार है। नीचे देखिए।",
@@ -530,11 +552,15 @@ export const STRINGS = {
     step1Title: "विवरण भेजें",
     step1Desc: "सेवा चुनें, नाम-नंबर भरें और WhatsApp पर सामग्री या टॉपिक भेजें।",
     step2Title: "हम तैयार करेंगे",
-    step2Desc: "AI + हमारे डिज़ाइन टूल्स से तैयार कर हर पेज/स्लाइड खुद प्रूफ़रीड करते हैं।",
+    step2Desc: "तैयार करने के बाद हम हर पेज हाथ से जाँचते हैं।",
     step3Title: "प्रीव्यू देखिए",
     step3Desc: "वॉटरमार्क वाला प्रीव्यू मिलता है। 1–2 सुधार बिल्कुल मुफ़्त।",
     step4Title: "पसंद आए तो पेमेंट",
-    step4Desc: "UPI से पेमेंट करें और तुरंत प्रिंट-रेडी PDF / PPT / पोस्टर पाएँ।",
+    step4Desc: "UPI से पेमेंट करें और तुरंत प्रिंट-रेडी PDF पाएँ।",
+
+    ownerTrustTitle: "अक्षर स्टूडियो के बारे में",
+    ownerTrustLine: "संचालक: {name}, {city}। सीधे WhatsApp पर संदेश भेजें: {phone}",
+    ownerTrustLineNoPhone: "संचालक: {name}, {city}।",
 
     faqTitle: "अक्सर पूछे जाने वाले सवाल",
     exclusionText: "हम नहीं करते: उत्तर-पुस्तिकाओं की जाँच · विद्यार्थियों का निजी डेटा/मार्क्स लिस्ट · गोपनीय या लाइव बोर्ड पेपर",
@@ -554,8 +580,8 @@ export const STRINGS = {
   },
 
   en: {
-    pageTitle: "Akshar Studio — Complete Digital Content Workplace for Coaching Institutes",
-    metaDesc: "Notes to PDF, books & custom question banks from scratch, test papers, PPT slides and admission posters — branded for your coaching within 24 hours. Preview first, pay later.",
+    pageTitle: "Akshar Studio — Clean, Compact, Print-Ready PDFs for Coaching Institutes",
+    metaDesc: "Send handwritten notes or scans. Within 24 hours you get a clean, compact PDF with your logo and phone number. From ₹30 per page. Preview first, pay later.",
     skipToContent: "Skip to main content",
     navServices: "Services",
     navSamples: "Samples",
@@ -566,10 +592,10 @@ export const STRINGS = {
     mobileWhatsapp: "WhatsApp",
     mobileOrder: "Order Now",
 
-    heroEyebrow: "Preview first, pay later • Starts at ₹49",
-    heroTitleBefore: "Your coaching's complete content studio — ",
-    heroTitleHighlight: "Notes, Books, Question Banks, PPTs & Posters",
-    heroSub: "Far beyond basic typing — get handwritten notes turned into PDFs, full books & custom question banks built from scratch, smartboard presentations, and admission posters in one place. 24-hour delivery at honest prices.",
+    heroEyebrow: "Preview first, pay later",
+    heroTitleBefore: "Your notes, in your coaching's name — ",
+    heroTitleHighlight: "clean, compact, print-ready PDFs",
+    heroSub: "Send handwritten notes or scans. Within 24 hours you get a PDF with your logo and phone number. Pay only if you like it.",
     heroCtaPrimary: "Get Free Preview & Order",
     heroCtaSecondary: "Chat on WhatsApp",
     heroBeforeLabel: "Before (raw scan)",
@@ -578,18 +604,18 @@ export const STRINGS = {
 
     trust1: "Pay only if you like it (₹0 advance)",
     trust2: "24-hour delivery (12h urgent)",
-    trust3: "AI-assisted + 100% human-proofread",
-    trust4: "Affordable rates • No student data",
+    trust3: "Every page checked by hand",
+    trust4: "No student data needed",
 
-    servicesTitle: "Complete Digital Workplace for Your Institute",
-    servicesSub: "From notes typing to full books, custom question banks, teaching presentations and posters — everything branded for your coaching.",
-    servicesMoreLabel: "Also available on request:",
-    servicesMoreItems: "Hindi ↔ English Translation · Revision Cheat-Sheets & Mindmaps · Syllabus & Batch Planners · Certificates & ID Templates · YouTube/Class Study Summaries",
+    servicesTitle: "Core Services for Your Coaching",
+    servicesSub: "From ₹30 per page — compact layouts, lower photocopy costs and your institute's branding.",
+    servicesMoreLabel: "Also on request:",
     serviceCardEstimate: "Estimate",
     serviceCardOrder: "Order",
 
     showcaseTitle: "Samples & Template Styles",
     showcaseSub: "Drag the slider above to compare Before vs After, then view full uncropped sample pages below (click any page to zoom).",
+    sampleDemoCaption: "Sample pages made for demonstration. Institute names shown are examples.",
     baBefore: "Before",
     baAfter: "After",
     baSliderAria: "Before and after comparison slider",
@@ -605,29 +631,33 @@ export const STRINGS = {
     lightboxZoomHint: "Pinch to zoom in",
 
     workbenchTitle: "Estimate, Order or Track — All in One Place",
-    workbenchSub: "Honest pricing, a clean order flow, and instant WhatsApp handoff — all in one studio.",
+    workbenchSub: "Clear pricing, a simple order flow, and direct WhatsApp handoff — all in one place.",
     tabPricing: "1. Price Calculator",
     tabOrder: "2. Place Order",
     tabStatus: "3. Track Order / Preview",
 
-    calcDisclaimer: "This is an estimate. Final quote is confirmed on WhatsApp after reviewing your requirements.",
+    calcDisclaimer: "This is an estimate. Final quote is confirmed on WhatsApp after reviewing your material.",
     serviceLabel: "Select service",
     serviceNotes: "Notes → PDF",
-    serviceNotesMeta: "From ₹12/page • Compact layout",
-    serviceBook: "Book / Module (Scratch)",
-    serviceBookMeta: "From ₹18/page • Cover + Index",
+    serviceNotesMeta: "From ₹30/page • Compact layout",
+    serviceBook: "Book / Module",
+    serviceBookMeta: "Custom quote • WhatsApp",
     serviceQbank: "Custom Question Bank",
-    serviceQbankMeta: "₹119 / 100 Qs • With solutions",
+    serviceQbankMeta: "Custom quote • WhatsApp",
     serviceTest: "Test Paper / DPP",
-    serviceTestMeta: "From ₹25/page • With answer key",
-    servicePpt: "Presentation / PPT Slides",
-    servicePptMeta: "₹15/slide • Smartboard ready",
-    servicePoster: "Poster / Banner / Flyer",
-    servicePosterMeta: "₹79/design • Admission & results",
+    serviceTestMeta: "From ₹75/page • With answer key",
+    servicePpt: "Presentation / PPT",
+    servicePptMeta: "Custom quote • WhatsApp",
+    servicePoster: "Poster / Banner",
+    servicePosterMeta: "Custom quote • WhatsApp",
     serviceMcq: "MCQ Pack",
-    serviceMcqMeta: "₹99 / 100 MCQs • Bundle rates",
+    serviceMcqMeta: "₹250 / 100 MCQs • Bundle rates",
     serviceRetainer: "Monthly Studio Partner",
-    serviceRetainerMeta: "From ₹499/mo • Priority delivery",
+    serviceRetainerMeta: "From ₹1,200/mo • Priority delivery",
+    serviceCustom: "Something else, custom quote (WhatsApp)",
+    serviceCustomMeta: "Books, question banks, PPTs or posters",
+    calcCustomMsg: "For books, question banks, PPTs or posters, message us on WhatsApp for a custom quote.",
+    calcCustomBtn: "Ask Custom Quote on WhatsApp",
     qtyPagesLabel: "Number of pages",
     qtyQuestionsLabel: "Number of questions",
     qtySlidesLabel: "Number of slides",
@@ -664,11 +694,11 @@ export const STRINGS = {
     orderStep1Hint: "Enter your name, institute name and WhatsApp number — no login or password needed.",
     orderContinueBtn: "Continue to Project Details →",
     orderBackBtn: "← Back",
-    orderReassure: "100% private • No login needed",
+    orderReassure: "No login needed",
     fieldDirector: "Your name",
     fieldDirectorPh: "e.g. Rajesh Kumar",
     fieldCoaching: "Coaching / Institute name",
-    fieldCoachingPh: "e.g. Sankalp Coaching Centre",
+    fieldCoachingPh: "e.g. Vidya Coaching Centre",
     fieldPhone: "Your WhatsApp number",
     fieldPhonePh: "10-digit mobile number",
     fieldBoard: "Board / Exam",
@@ -676,9 +706,9 @@ export const STRINGS = {
     boardCbse: "CBSE",
     boardComp: "Competitive (SSC / Railway / NEET / JEE)",
     boardOther: "Other / General",
-    fieldClass: "Class (optional for Posters / PPTs)",
+    fieldClass: "Class (optional for Retainer / Custom)",
     fieldSubject: "Subject / Topic",
-    fieldSubjectPh: "e.g. Science, History, Maths, New Batch Poster",
+    fieldSubjectPh: "e.g. Science, History, Maths",
     fieldMedium: "Medium",
     mediumHi: "Hindi",
     mediumEn: "English",
@@ -690,7 +720,7 @@ export const STRINGS = {
     materialUpload: "I will upload files here",
     fieldFiles: "Choose files (max 10 files, 15 MB total)",
     fieldNotes: "Extra instructions / customization (optional)",
-    fieldNotesPh: "e.g. Chapter name, colors, 2-column layout, cover page needed, phone on every page...",
+    fieldNotesPh: "e.g. Chapter name, colors, 2-column layout, phone on every page...",
     consentText: "I confirm this has no student personal data or confidential board papers.",
     orderSubmitWa: "Confirm & Open WhatsApp",
     orderSubmit: "Get Order Code Only",
@@ -706,11 +736,12 @@ export const STRINGS = {
     errFilesSize: "Total file size must be under 15 MB (max 10 files).",
     orderSuccessTitle: "Order received!",
     orderSuccessHelp: "Keep this code safe. Click below to send your full order details on WhatsApp — use this code and the last 4 digits of your phone to view your preview.",
+    orderLocalOnlyMsg: "Order saved on this phone only. Please send it on WhatsApp so we receive it.",
     copyCode: "Copy code",
     copiedToast: "Code copied",
     sendOnWhatsapp: "Send Details on WhatsApp",
     newOrderBtn: "Place another order",
-    orderFailMsg: "Your order is saved locally and ready to send directly on WhatsApp.",
+    orderFailMsg: "Order saved on this phone only. Please send it on WhatsApp so we receive it.",
     retrySubmit: "Try again",
 
     statusSub: "Enter your Order Code and the last 4 digits of your WhatsApp number.",
@@ -723,6 +754,7 @@ export const STRINGS = {
     statusErrInput: "Enter a valid Order Code and 4 digits.",
     statusThrottled: "Too many attempts. Please wait 60 seconds and try again.",
     statusNetworkErr: "Could not check status right now. Please try again shortly.",
+    statusLocalOnlyMsg: "This order was created on this device and has not reached our server yet. Please send it on WhatsApp.",
     status_received: "Order received. We are reviewing your material.",
     status_in_progress: "Your project is being prepared.",
     status_preview_ready: "Preview ready. See below.",
@@ -744,11 +776,15 @@ export const STRINGS = {
     step1Title: "Share details",
     step1Desc: "Pick a service, enter name & number, and send your material or topic on WhatsApp.",
     step2Title: "We craft it",
-    step2Desc: "Created with AI & pro formatting tools, then 100% proofread by hand.",
+    step2Desc: "Prepared cleanly and checked page by page by hand.",
     step3Title: "Check preview",
     step3Desc: "You receive a watermarked preview first. 1–2 corrections are completely free.",
     step4Title: "Pay if satisfied",
-    step4Desc: "Pay via UPI and get the crisp print-ready PDF, PPT or poster immediately.",
+    step4Desc: "Pay via UPI and get the crisp print-ready PDF immediately.",
+
+    ownerTrustTitle: "About Akshar Studio",
+    ownerTrustLine: "Run by {name}, {city}. Message me on WhatsApp: {phone}",
+    ownerTrustLineNoPhone: "Run by {name}, {city}.",
 
     faqTitle: "Frequently Asked Questions",
     exclusionText: "We do not: grade answer sheets · handle student personal data or marks lists · process confidential or live board papers",

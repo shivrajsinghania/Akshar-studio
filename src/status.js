@@ -84,6 +84,18 @@ export function initStatusLookup() {
 
   function renderResult(order) {
     if (!order) return;
+
+    if (order.localOnly) {
+      const waHref = buildWhatsappUrl(`नमस्ते, मेरा ऑर्डर कोड ${order.code} है। कृपया इसे दर्ज करें।`);
+      resultEl.hidden = false;
+      resultEl.className = "status-box status-box--error";
+      resultEl.innerHTML = `
+        <p style="margin:0;font-weight:600">${escapeHtml(t("statusLocalOnlyMsg"))}</p>
+        <a class="btn btn--whatsapp btn--sm" style="margin-top:12px" href="${waHref}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("sendOnWhatsapp"))}</a>
+      `;
+      return;
+    }
+
     const statusKey = `status_${order.status}`;
     const msg = t(statusKey);
     const isErr = order.status === "not_found";
@@ -127,22 +139,14 @@ export function initStatusLookup() {
     attemptTimestamps.push(Date.now());
 
     const brand = getLiveBrand();
-    const endpoint = brand.backend?.ordersEndpoint;
+    const endpoint = String(brand.backend?.ordersEndpoint || "").trim();
 
     if (!endpoint) {
       const local = findLocalOrder(code, p4);
       lastOrderResult = local
-        ? {
-            code: local.code,
-            status: local.status || "received",
-            amountDue: local.amountDue || 0,
-            previewUrls: Array.isArray(local.previewUrls) ? local.previewUrls.slice(0, 2) : []
-          }
+        ? { code: local.code, localOnly: true }
         : { code, status: "not_found" };
       renderResult(lastOrderResult);
-      if (lastOrderResult.status === "preview_ready" || lastOrderResult.status === "corrections") {
-        openPreviewModal(lastOrderResult);
-      }
       return;
     }
 
@@ -162,12 +166,19 @@ export function initStatusLookup() {
       if (!res.ok) throw new Error("Network error");
       const data = await res.json();
 
-      lastOrderResult = {
-        code,
-        status: data.status || "not_found",
-        amountDue: data.amountDue || 0,
-        previewUrls: Array.isArray(data.previewUrls) ? data.previewUrls.slice(0, 2) : []
-      };
+      if (!data.status || data.status === "not_found") {
+        const local = findLocalOrder(code, p4);
+        lastOrderResult = local
+          ? { code: local.code, localOnly: true }
+          : { code, status: "not_found" };
+      } else {
+        lastOrderResult = {
+          code,
+          status: data.status,
+          amountDue: data.amountDue || 0,
+          previewUrls: Array.isArray(data.previewUrls) ? data.previewUrls.slice(0, 2) : []
+        };
+      }
       renderResult(lastOrderResult);
 
       if (lastOrderResult.status === "preview_ready" || lastOrderResult.status === "corrections") {
@@ -176,12 +187,7 @@ export function initStatusLookup() {
     } catch {
       const local = findLocalOrder(code, p4);
       if (local) {
-        lastOrderResult = {
-          code: local.code,
-          status: local.status || "received",
-          amountDue: local.amountDue || 0,
-          previewUrls: local.previewUrls || []
-        };
+        lastOrderResult = { code: local.code, localOnly: true };
         renderResult(lastOrderResult);
       } else {
         resultEl.hidden = false;

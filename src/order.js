@@ -20,7 +20,8 @@ import {
   buildWhatsappUrl,
   safeStorage,
   copyToClipboard,
-  showToast
+  showToast,
+  escapeHtml
 } from "./utils.js";
 
 const DRAFT_KEY = "akshar_order_draft";
@@ -43,6 +44,7 @@ export function initOrderForm(onSwitchWorkbenchTab) {
   const fileGroup = document.getElementById("ord-file-group");
   const fileInput = document.getElementById("ord-files");
   const qtyInput = document.getElementById("ord-qty");
+  const qtyField = document.getElementById("ord-qty-field");
   const qtyLabel = document.getElementById("ord-qty-label");
   const complexityWrap = document.getElementById("ord-complexity-wrap");
   const urgentLabelEl = document.getElementById("ord-urgent-label");
@@ -54,6 +56,7 @@ export function initOrderForm(onSwitchWorkbenchTab) {
   const successCard = document.getElementById("order-success-card");
 
   let submitMode = "whatsapp";
+  let isSubmitting = false;
 
   function populateDynamicOptions() {
     const brand = getLiveBrand();
@@ -106,17 +109,27 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     const st = getFormState();
     const brand = getLiveBrand();
     const liveRates = getLiveRates();
+    const isCustom = st.service === "custom";
 
+    if (qtyField) qtyField.hidden = isCustom;
     qtyLabel.textContent = t(getQtyLabelKey(st.service));
 
     if (complexityWrap) {
-      complexityWrap.hidden = st.service !== "notes" && st.service !== "book";
+      complexityWrap.hidden = isCustom || (st.service !== "notes" && st.service !== "book");
     }
     if (urgentLabelEl) {
       urgentLabelEl.textContent = getUrgentLabelText(st.service, liveRates);
     }
     if (fileGroup) {
       fileGroup.hidden = !(brand.features.formUpload && st.materialMode === "upload");
+    }
+
+    if (isCustom) {
+      summaryEst.textContent = getLang() === "en" ? "Custom quote" : "कस्टम रेट";
+      if (summaryMeta) {
+        summaryMeta.textContent = t("serviceCustomMeta");
+      }
+      return;
     }
 
     const res = estimate(st, liveRates);
@@ -201,8 +214,10 @@ export function initOrderForm(onSwitchWorkbenchTab) {
   function validateStep2(st) {
     let ok = true;
     const brand = getLiveBrand();
+    const isCustom = st.service === "custom";
 
-    const classOptional = st.service === "poster" || st.service === "ppt" || st.service === "retainer";
+    const classOptional =
+      isCustom || st.service === "poster" || st.service === "ppt" || st.service === "retainer";
     if (!classOptional && st.classes.length === 0) {
       setFieldError("err-class", t("errClass"));
       ok = false;
@@ -213,11 +228,16 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       ok = false;
     } else setFieldError("err-subject", "");
 
-    const est = estimate(st, getLiveRates());
-    if (!est.valid && est.reason === "invalid_qty") {
-      setFieldError("err-qty", t("errQty"));
-      ok = false;
-    } else setFieldError("err-qty", "");
+    let est = { valid: false, min: 0, max: 0 };
+    if (!isCustom) {
+      est = estimate(st, getLiveRates());
+      if (!est.valid && est.reason === "invalid_qty") {
+        setFieldError("err-qty", t("errQty"));
+        ok = false;
+      } else setFieldError("err-qty", "");
+    } else {
+      setFieldError("err-qty", "");
+    }
 
     if (!st.consent) {
       setFieldError("err-consent", t("errConsent"));
@@ -272,7 +292,12 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     const brand = pickLang(getLiveBrand().name);
     const srvName = t(SERVICE_LABEL_KEYS[st.service] || "serviceNotes");
     const speedStr = st.speed === "urgent" ? "12 घंटे (Urgent)" : "24 घंटे (Standard)";
-    const estStr = est?.valid ? formatEstimateRange(est) : "—";
+    const estStr =
+      st.service === "custom"
+        ? "कस्टम रेट"
+        : est?.valid
+          ? formatEstimateRange(est)
+          : "—";
     const lines = [
       `नमस्ते ${brand}, मैंने नया ऑर्डर भेजा है:`,
       `• ऑर्डर कोड: ${code}`,
@@ -280,33 +305,42 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       `• कोचिंग: ${st.coaching}`,
       `• फोन: ${st.phoneRaw}`,
       `• सेवा: ${srvName}`,
-      `• विषय/टॉपिक: ${st.subject}`,
-      `• मात्रा: ${st.qty} | डिलीवरी: ${speedStr}`,
+      `• विषय/टॉपिक: ${st.subject}`
+    ];
+    if (st.service !== "custom") {
+      lines.push(`• मात्रा: ${st.qty} | डिलीवरी: ${speedStr}`);
+    }
+    lines.push(
       `• बोर्ड: ${st.board}${st.classes.length ? ` | कक्षा: ${st.classes.join(", ")}` : ""} | माध्यम: ${st.medium.toUpperCase()}`,
       `• अनुमानित खर्च: ${estStr}`
-    ];
+    );
     if (st.notes) {
       lines.push(`• निर्देश: ${st.notes}`);
     }
     return lines.join("\n");
   }
 
-  function renderSuccess(code, st, est, openWaNow = false) {
+  function renderSuccess(code, st, est, { openWaNow = false, localOnly = false } = {}) {
     form.hidden = true;
     errorBanner.hidden = true;
     successCard.hidden = false;
 
     const waUrl = buildWhatsappUrl(buildWhatsappSummary(code, st, est));
+    const localWarningHtml = localOnly
+      ? `<div class="status-box status-box--error" role="alert" style="margin:12px 0"><p style="margin:0;font-weight:600">${escapeHtml(t("orderLocalOnlyMsg"))}</p></div>`
+      : "";
+
     successCard.innerHTML = `
-      <span class="stamp stamp--leaf">${t("orderSuccessTitle")}</span>
+      <span class="stamp stamp--leaf">${escapeHtml(t("orderSuccessTitle"))}</span>
       <div class="order-code-box">
-        <span class="order-code-box__code" id="confirmed-code">${code}</span>
-        <button type="button" class="btn btn--secondary btn--sm" id="copy-code-btn">${t("copyCode")}</button>
+        <span class="order-code-box__code" id="confirmed-code">${escapeHtml(code)}</span>
+        <button type="button" class="btn btn--secondary btn--sm" id="copy-code-btn">${escapeHtml(t("copyCode"))}</button>
       </div>
-      <p>${t("orderSuccessHelp")}</p>
+      ${localWarningHtml}
+      <p>${escapeHtml(t("orderSuccessHelp"))}</p>
       <div class="hero__cta">
-        <a class="btn btn--whatsapp" id="success-wa-link" href="${waUrl}" target="_blank" rel="noopener noreferrer">${t("sendOnWhatsapp")}</a>
-        <button type="button" class="btn btn--secondary" id="new-order-btn">${t("newOrderBtn")}</button>
+        <a class="btn btn--whatsapp" id="success-wa-link" href="${waUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("sendOnWhatsapp"))}</a>
+        <button type="button" class="btn btn--secondary" id="new-order-btn">${escapeHtml(t("newOrderBtn"))}</button>
       </div>
     `;
 
@@ -328,12 +362,15 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     const statusCodeInput = document.getElementById("status-code");
     if (statusCodeInput) statusCodeInput.value = code;
 
-    if (openWaNow) {
+    if (openWaNow && waUrl !== "#") {
       window.open(waUrl, "_blank", "noopener,noreferrer");
     }
   }
 
   async function submitOrder(payload, st, est, openWaNow) {
+    if (isSubmitting) return;
+    isSubmitting = true;
+
     if (submitBtn) submitBtn.disabled = true;
     if (submitWaBtn) {
       submitWaBtn.disabled = true;
@@ -342,17 +379,18 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     errorBanner.hidden = true;
 
     const brand = getLiveBrand();
-    const endpoint = brand.backend?.ordersEndpoint;
+    const endpoint = String(brand.backend?.ordersEndpoint || "").trim();
 
     if (!endpoint) {
-      const localRecord = saveLocalOrder(payload);
-      trackEvent("order_submitted", localRecord.code);
+      const localRecord = saveLocalOrder({ ...payload, synced: false });
+      trackEvent("order_submitted_local", localRecord.code);
+      isSubmitting = false;
       if (submitBtn) submitBtn.disabled = false;
       if (submitWaBtn) {
         submitWaBtn.disabled = false;
         submitWaBtn.textContent = t("orderSubmitWa");
       }
-      renderSuccess(localRecord.code, st, est, openWaNow);
+      renderSuccess(localRecord.code, st, est, { openWaNow, localOnly: true });
       return;
     }
 
@@ -370,15 +408,16 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (!data?.ok || !data?.code) throw new Error("Invalid response");
-      saveLocalOrder({ ...payload, code: data.code });
+      saveLocalOrder({ ...payload, code: data.code, synced: true });
       trackEvent("order_submitted", data.code);
-      renderSuccess(data.code, st, est, openWaNow);
+      renderSuccess(data.code, st, est, { openWaNow, localOnly: false });
     } catch {
       clearTimeout(timer);
-      const localRecord = saveLocalOrder(payload);
+      const localRecord = saveLocalOrder({ ...payload, synced: false });
       trackEvent("order_submitted_local", localRecord.code);
-      renderSuccess(localRecord.code, st, est, openWaNow);
+      renderSuccess(localRecord.code, st, est, { openWaNow, localOnly: true });
     } finally {
+      isSubmitting = false;
       if (submitBtn) submitBtn.disabled = false;
       if (submitWaBtn) {
         submitWaBtn.disabled = false;
@@ -410,6 +449,8 @@ export function initOrderForm(onSwitchWorkbenchTab) {
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const st = getFormState();
     const step1 = validateStep1(st);
     if (!step1.ok) {
@@ -418,6 +459,12 @@ export function initOrderForm(onSwitchWorkbenchTab) {
     }
     const step2 = validateStep2(st);
     if (!step2.ok) return;
+
+    // Honeypot check: silently pretend success without hitting backend or saving
+    if (st.website) {
+      renderSuccess("ORD-OK", st, step2.est, { openWaNow: false, localOnly: false });
+      return;
+    }
 
     const payload = {
       director: st.director,
@@ -428,7 +475,7 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       subject: st.subject,
       medium: st.medium,
       service: st.service,
-      qty: Number(st.qty),
+      qty: st.service === "custom" ? 1 : Number(st.qty),
       complexity: st.service === "notes" || st.service === "book" ? st.complexity : "",
       template: st.template,
       speed: st.speed,

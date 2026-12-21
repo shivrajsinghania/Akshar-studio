@@ -11,7 +11,8 @@ export const SERVICE_LABEL_KEYS = {
   ppt: "servicePpt",
   poster: "servicePoster",
   mcq: "serviceMcq",
-  retainer: "serviceRetainer"
+  retainer: "serviceRetainer",
+  custom: "serviceCustom"
 };
 
 export function getQtyLabelKey(service) {
@@ -48,16 +49,16 @@ export function getUrgentLabelText(service, rates = RATES) {
     return t("deliveryUrgentIncluded");
   }
   if (service === "notes") {
-    return t("deliveryUrgentPerPage", { fee: u.notesPerPage ?? 5 });
+    return t("deliveryUrgentPerPage", { fee: u.notesPerPage ?? 10 });
   }
   if (service === "book") {
-    return t("deliveryUrgentPerPage", { fee: u.bookPerPage ?? u.notesPerPage ?? 5 });
+    return t("deliveryUrgentPerPage", { fee: u.bookPerPage ?? u.notesPerPage ?? 10 });
   }
-  let flat = u.testFlat ?? 40;
-  if (service === "qbank") flat = u.qbankFlat ?? 50;
-  else if (service === "mcq") flat = u.mcqFlat ?? 40;
-  else if (service === "ppt") flat = u.pptFlat ?? 40;
-  else if (service === "poster") flat = u.posterFlat ?? 30;
+  let flat = u.testFlat ?? 100;
+  if (service === "qbank") flat = u.qbankFlat ?? 100;
+  else if (service === "mcq") flat = u.mcqFlat ?? 100;
+  else if (service === "ppt") flat = u.pptFlat ?? 100;
+  else if (service === "poster") flat = u.posterFlat ?? 50;
   return t("deliveryUrgentFlat", { fee: flat });
 }
 
@@ -66,6 +67,9 @@ export function getUrgentLabelText(service, rates = RATES) {
  */
 export function estimate(state, config = RATES) {
   const service = state.service || "notes";
+  if (service === "custom") {
+    return { valid: false, reason: "custom_quote" };
+  }
   const speed = state.speed === "urgent" ? "urgent" : "standard";
   const complexity = state.complexity || "clean";
   const rawQty = state.qty;
@@ -123,7 +127,7 @@ export function estimate(state, config = RATES) {
       baseMin = baseMax = qty * bookCfg.clean;
     }
     if (speed === "urgent") {
-      urgentFee = qty * (config.urgent.bookPerPage ?? config.urgent.notesPerPage ?? 5);
+      urgentFee = qty * (config.urgent.bookPerPage ?? config.urgent.notesPerPage ?? 10);
     }
   } else if (service === "qbank") {
     const qb = config.qbank || RATES.qbank;
@@ -138,7 +142,7 @@ export function estimate(state, config = RATES) {
       baseMin = baseMax = b3.price + (qty - qb.overflowFrom) * qb.overflowPerQuestion;
     }
     if (speed === "urgent") {
-      urgentFee = config.urgent.qbankFlat ?? 50;
+      urgentFee = config.urgent.qbankFlat ?? 100;
     }
   } else if (service === "mcq") {
     const b100 = config.mcq.bundles[0];
@@ -160,6 +164,7 @@ export function estimate(state, config = RATES) {
     }
   } else if (service === "test") {
     const raw = qty * config.test.perPage;
+    serviceMin = Math.max(config.minimumOrder, config.test.min || 0);
     if (qty <= 4) {
       baseMin = baseMax = Math.min(raw, config.test.max4Pages);
     } else {
@@ -173,13 +178,13 @@ export function estimate(state, config = RATES) {
     serviceMin = Math.max(config.minimumOrder, pptCfg.min || 0);
     baseMin = baseMax = qty * pptCfg.perSlide;
     if (speed === "urgent") {
-      urgentFee = config.urgent.pptFlat ?? 40;
+      urgentFee = config.urgent.pptFlat ?? 100;
     }
   } else if (service === "poster") {
     const posterCfg = config.poster || { perDesign: 79 };
     baseMin = baseMax = qty * posterCfg.perDesign;
     if (speed === "urgent") {
-      urgentFee = config.urgent.posterFlat ?? 30;
+      urgentFee = config.urgent.posterFlat ?? 50;
     }
   } else if (service === "retainer") {
     const tiers = config.retainer.tiers;
@@ -233,6 +238,7 @@ export function initCalculator(onApplyToOrder) {
 
   const qtyInput = document.getElementById("calc-qty");
   const qtyLabel = document.getElementById("calc-qty-label");
+  const qtySpeedRow = document.getElementById("calc-qty-speed-row");
   const complexityGroup = document.getElementById("calc-complexity-group");
   const urgentLabelEl = document.getElementById("calc-urgent-label");
   const resultBox = document.getElementById("calc-result-body");
@@ -249,8 +255,10 @@ export function initCalculator(onApplyToOrder) {
   let trackedUse = false;
 
   function updateDynamicLabels(liveRates) {
+    const isCustom = state.service === "custom";
+    if (qtySpeedRow) qtySpeedRow.hidden = isCustom;
     qtyLabel.textContent = t(getQtyLabelKey(state.service));
-    complexityGroup.hidden = state.service !== "notes" && state.service !== "book";
+    complexityGroup.hidden = isCustom || (state.service !== "notes" && state.service !== "book");
     if (urgentLabelEl) {
       urgentLabelEl.textContent = getUrgentLabelText(state.service, liveRates);
     }
@@ -259,6 +267,23 @@ export function initCalculator(onApplyToOrder) {
   function render() {
     const liveRates = getLiveRates();
     updateDynamicLabels(liveRates);
+
+    if (state.service === "custom") {
+      applyBtn.hidden = true;
+      resultBox.innerHTML = `<p style="margin:0 0 12px;font-weight:600">${t("calcCustomMsg")}</p>`;
+      if (waBtn) {
+        const brandName = pickLang(getLiveBrand().name);
+        waBtn.textContent = t("calcCustomBtn");
+        waBtn.href = buildWhatsappUrl(
+          `नमस्ते ${brandName}, मुझे कस्टम काम (किताब / क्वेश्चन बैंक / प्रेजेंटेशन / पोस्टर) के लिए रेट जानना है।`
+        );
+      }
+      return;
+    }
+
+    applyBtn.hidden = false;
+    if (waBtn) waBtn.textContent = t("calcWhatsappBtn");
+
     const res = estimate(state, liveRates);
 
     if (!res.valid) {

@@ -39,14 +39,20 @@ export function getLiveBrand() {
   const base = deepClone(BRAND_CONFIG);
   const ov = getOverrides().brand;
   if (!ov) return base;
-  return {
+  const merged = {
     ...base,
     ...ov,
     name: { ...base.name, ...(ov.name || {}) },
+    owner: {
+      ...(base.owner || {}),
+      ...(ov.owner || {}),
+      tagline: { ...(base.owner?.tagline || {}), ...(ov.owner?.tagline || {}) }
+    },
     upi: { ...base.upi, ...(ov.upi || {}) },
-    backend: { ...base.backend, ...(ov.backend || {}) },
-    admin: { ...base.admin, ...(ov.admin || {}) }
+    backend: { ...base.backend, ...(ov.backend || {}) }
   };
+  delete merged.admin;
+  return merged;
 }
 
 export function getLiveRates() {
@@ -105,11 +111,9 @@ export function trackEvent(eventType, detail = "") {
 
   const log = readJson(VISITS_KEY, []);
   log.push(entry);
-  // Keep last 500 events locally
   const trimmed = log.length > 500 ? log.slice(-500) : log;
   safeStorage.set(VISITS_KEY, JSON.stringify(trimmed));
 
-  // Optional silent sync to Apps Script if endpoint configured
   const endpoint = getLiveBrand().backend?.ordersEndpoint;
   if (endpoint && eventType === "page_visit") {
     try {

@@ -29,16 +29,41 @@
   </header>
 
   <main class="admin-wrap">
+    <!-- Visible local-only notice (EN + HI) -->
+    <div class="card" style="margin-bottom:20px;border-left:4px solid var(--ink);background:#fff">
+      <p style="margin:0 0 4px;font-weight:700">This panel works only in this browser. Real orders live in your Google Sheet.</p>
+      <p style="margin:0;color:var(--ink-soft);font-size:0.9rem">यह पैनल केवल इसी ब्राउज़र में काम करता है। असली ऑर्डर आपके Google Sheet में सेव होते हैं।</p>
+    </div>
+
+    <!-- First-Time Create PIN Screen -->
+    <section id="admin-setup-card" class="card" style="max-width:440px;margin:28px auto" hidden>
+      <span class="stamp" style="margin-bottom:12px">First-Time Setup</span>
+      <h2>Create your PIN</h2>
+      <p class="field__hint" style="margin-bottom:16px">Choose a private PIN (at least 6 digits). It is salted and SHA-256 hashed in this browser only — never saved in <code>config.js</code>.</p>
+      <form id="admin-setup-form" novalidate>
+        <div class="field">
+          <label class="field__label" for="admin-new-pin">New PIN (min 6 digits)</label>
+          <input id="admin-new-pin" class="input" type="password" inputmode="numeric" minlength="6" maxlength="16" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="admin-confirm-pin">Confirm PIN</label>
+          <input id="admin-confirm-pin" class="input" type="password" inputmode="numeric" minlength="6" maxlength="16" required>
+          <div id="admin-setup-err" class="field__error" role="alert" hidden></div>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Save PIN &amp; Open Dashboard</button>
+      </form>
+    </section>
+
     <!-- PIN Lock Screen -->
-    <section id="admin-login-card" class="card" style="max-width:420px;margin:40px auto">
+    <section id="admin-login-card" class="card" style="max-width:420px;margin:28px auto" hidden>
       <span class="stamp" style="margin-bottom:12px">Owner Only</span>
       <h2>Enter Private PIN</h2>
-      <p class="field__hint" style="margin-bottom:16px">Hidden studio console. Changes apply immediately in this browser and can be exported to <code>config.js</code>.</p>
-      <form id="admin-login-form">
+      <p class="field__hint" style="margin-bottom:16px">Hidden studio console. Changes apply in this browser and can be exported to <code>config.js</code>.</p>
+      <form id="admin-login-form" novalidate>
         <div class="field">
           <label class="field__label" for="admin-pin-input">PIN</label>
           <input id="admin-pin-input" class="input" type="password" inputmode="numeric" maxlength="16" required autofocus>
-          <div id="admin-pin-err" class="field__error" hidden>⚠ Incorrect PIN.</div>
+          <div id="admin-pin-err" class="field__error" role="alert" hidden>⚠ Incorrect PIN.</div>
         </div>
         <button type="submit" id="admin-unlock-btn" class="btn btn--primary btn--block">Unlock Dashboard</button>
       </form>
@@ -48,10 +73,10 @@
     <section id="admin-dashboard" hidden>
       <div class="wb-shell">
         <div class="wb-tabs" role="tablist" style="grid-template-columns:repeat(4,1fr)">
-          <button type="button" class="wb-tab is-active" data-admin-tab="analytics">1. Visits & Analytics</button>
+          <button type="button" class="wb-tab is-active" data-admin-tab="analytics">1. Visits &amp; Analytics</button>
           <button type="button" class="wb-tab" data-admin-tab="pricing">2. Pricing Editor</button>
           <button type="button" class="wb-tab" data-admin-tab="samples">3. Samples Manager</button>
-          <button type="button" class="wb-tab" data-admin-tab="orders">4. Orders & Brand</button>
+          <button type="button" class="wb-tab" data-admin-tab="orders">4. Orders &amp; Brand</button>
         </div>
 
         <!-- TAB 1: Analytics -->
@@ -79,7 +104,7 @@
         <!-- TAB 2: Pricing Editor -->
         <div class="wb-panel" data-admin-panel="pricing" hidden>
           <p class="field__hint" style="margin-top:0;margin-bottom:16px">
-            Edit any rate below and click <strong>Save Live Rates</strong>. Changes take effect immediately on the website calculator and order form.
+            Edit any rate below and click <strong>Save Live Rates</strong>. Changes take effect immediately in this browser; click <strong>Download Updated config.js</strong> in Tab 4 to deploy globally.
           </p>
           <form id="admin-rates-form">
             <div class="form-grid form-grid--2">
@@ -92,7 +117,7 @@
                   <input name="bookHeavy" class="input" type="number" placeholder="Heavy" required>
                 </div>
               </div>
-              <div class="field"><label class="field__label">Urgent Notes & Book Fee (+₹ / page)</label><input name="urgentNotes" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">Urgent Notes &amp; Book Fee (+₹ / page)</label><input name="urgentNotes" class="input" type="number" required></div>
               <div class="field"><label class="field__label">Urgent Flat Fee (MCQ / Test / PPT / QBank, ₹)</label><input name="urgentFlat" class="input" type="number" required></div>
               <div class="field"><label class="field__label">Custom QBank 100 / 200 / 500 Qs (₹)</label>
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
@@ -108,7 +133,7 @@
                   <input name="mcq200" class="input" type="number" placeholder="200Q" required>
                 </div>
               </div>
-              <div class="field"><label class="field__label">MCQ Overflow >200 (₹ / Q)</label><input name="mcqOverflow" class="input" type="number" step="0.1" required></div>
+              <div class="field"><label class="field__label">MCQ Overflow &gt;200 (₹ / Q)</label><input name="mcqOverflow" class="input" type="number" step="0.1" required></div>
               <div class="field"><label class="field__label">Test Paper (₹ / page)</label><input name="testPerPage" class="input" type="number" required></div>
               <div class="field"><label class="field__label">Presentation / PPT (₹ / slide)</label><input name="pptPerSlide" class="input" type="number" required></div>
               <div class="field"><label class="field__label">Poster / Banner (₹ / design)</label><input name="posterPerDesign" class="input" type="number" required></div>
@@ -119,7 +144,7 @@
                   <input name="ret80" class="input" type="number" placeholder="80p" required>
                 </div>
               </div>
-              <div class="field"><label class="field__label">Monthly Extra Page (>80p, ₹ / page)</label><input name="retExtra" class="input" type="number" required></div>
+              <div class="field"><label class="field__label">Monthly Extra Page (&gt;80p, ₹ / page)</label><input name="retExtra" class="input" type="number" required></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px">
               <button type="submit" class="btn btn--primary">Save Live Rates</button>
@@ -157,8 +182,8 @@
 
         <!-- TAB 4: Orders & Brand Settings -->
         <div class="wb-panel" data-admin-panel="orders" hidden>
-          <h3>Recent Orders (Local + Synced)</h3>
-          <p class="field__hint" style="margin-top:0">Change order status or paste a preview URL — customers can immediately check it in the website's <strong>Track Order</strong> tab.</p>
+          <h3>Recent Orders (Local Browser Mirror)</h3>
+          <p class="field__hint" style="margin-top:0">Real orders live in your Google Sheet. This table only mirrors orders placed from this browser.</p>
           <div class="admin-table-wrap" style="margin-bottom:28px">
             <table class="admin-table">
               <thead>
@@ -168,20 +193,31 @@
             </table>
           </div>
 
-          <h3>Brand, Contact & Admin Settings</h3>
-          <form id="admin-brand-form" class="card" style="background:var(--paper)">
+          <h3>Brand, Contact &amp; Owner Settings</h3>
+          <form id="admin-brand-form" class="card" style="background:var(--paper);margin-bottom:24px">
             <div class="form-grid form-grid--2">
               <div class="field"><label class="field__label">Brand Name (English)</label><input name="nameEn" class="input" required></div>
               <div class="field"><label class="field__label">Brand Name (Hindi)</label><input name="nameHi" class="input" required></div>
-              <div class="field"><label class="field__label">WhatsApp Number (91XXXXXXXXXX)</label><input name="whatsappNumber" class="input" required></div>
-              <div class="field"><label class="field__label">UPI ID</label><input name="upiId" class="input" required></div>
+              <div class="field"><label class="field__label">WhatsApp Number (12 digits starting with 91)</label><input name="whatsappNumber" class="input" placeholder="919876543210"></div>
+              <div class="field"><label class="field__label">UPI ID</label><input name="upiId" class="input" placeholder="yourname@okaxis"></div>
               <div class="field"><label class="field__label">Apps Script Orders Endpoint URL</label><input name="ordersEndpoint" class="input" placeholder="Paste deployed Web App URL"></div>
-              <div class="field"><label class="field__label">Admin PIN</label><input name="adminPin" class="input" type="password" autocomplete="new-password" required></div>
+              <div class="field"><label class="field__label">Owner Name (optional)</label><input name="ownerName" class="input" placeholder="Shown above FAQ if filled"></div>
+              <div class="field"><label class="field__label">Owner City (optional)</label><input name="ownerCity" class="input" placeholder="e.g. Patna"></div>
+              <div class="field"><label class="field__label">Owner Phone (optional)</label><input name="ownerPhone" class="input" placeholder="+91 ..."></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:12px">
               <button type="submit" class="btn btn--primary">Save Brand Settings</button>
               <button type="button" id="download-config-btn" class="btn btn--secondary">Download Updated config.js</button>
             </div>
+          </form>
+
+          <h3>Change Local Browser PIN</h3>
+          <form id="admin-change-pin-form" class="card" style="background:var(--paper)">
+            <div class="form-grid form-grid--2">
+              <div class="field"><label class="field__label">New PIN (min 6 digits)</label><input name="newPin" class="input" type="password" inputmode="numeric" minlength="6" maxlength="16" required></div>
+              <div class="field"><label class="field__label">Confirm New PIN</label><input name="confirmPin" class="input" type="password" inputmode="numeric" minlength="6" maxlength="16" required></div>
+            </div>
+            <button type="submit" class="btn btn--secondary">Update Local PIN</button>
           </form>
         </div>
       </div>
