@@ -1,5 +1,5 @@
 -- Akshar Studio — Neon Postgres Schema
--- Run this once in the Neon SQL Editor before connecting the live Admin panel.
+-- Run this once in the Neon SQL Editor before connecting the live Admin panel .
 
 create table if not exists settings (
   key text primary key,
