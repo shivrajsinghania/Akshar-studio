@@ -214,76 +214,206 @@ export const SERVICES = [
 
 export const SAMPLES = [
   {
-    id: "history-mcq",
+    id: "maths10-booklet",
     title: {
-      hi: "इतिहास MCQ नोट्स (कॉम्पैक्ट)",
-      en: "Compact History MCQ Notes"
-    },
-    tags: ["hi"],
-    pageCount: 1,
-    thumb: "/assets/samples/history-mcq-thumb.jpg",
-    before: ["/assets/samples/history-mcq-before.jpg"],
-    pages: ["/assets/samples/history-mcq-after.jpg"],
-    description: {
-      hi: "दो-कॉलम कॉम्पैक्ट लेआउट — कम पेज, कम फोटोकॉपी खर्च।",
-      en: "Two-column compact layout — fewer pages, lower photocopy cost."
-    }
-  },
-  {
-    id: "science-formula",
-    title: {
-      hi: "भौतिकी फ़ॉर्मूला शीट (द्विभाषी)",
-      en: "Physics Formula Sheet (Bilingual)"
-    },
-    tags: ["hi", "en"],
-    pageCount: 1,
-    thumb: "/assets/samples/science-formula-thumb.jpg",
-    before: ["/assets/samples/science-formula-before.jpg"],
-    pages: ["/assets/samples/science-formula-after.jpg"],
-    description: {
-      hi: "साफ़ गणितीय समीकरण, बॉक्स किए हुए सूत्र और SI मात्रक तालिका।",
-      en: "Crisp equations, boxed formulas and SI units table."
-    }
-  },
-  {
-    id: "hindi-test-paper",
-    title: {
-      hi: "हिंदी टेस्ट पेपर + उत्तर-कुंजी",
-      en: "Hindi Test Paper + Answer Key"
-    },
-    tags: ["hi"],
-    pageCount: 1,
-    thumb: "/assets/samples/hindi-test-thumb.jpg",
-    before: ["/assets/samples/hindi-test-before.jpg"],
-    pages: ["/assets/samples/hindi-test-after.jpg"],
-    description: {
-      hi: "बोर्ड पैटर्न हेडर, खंड-वार प्रश्न और शिक्षक उत्तर-कुंजी सहित।",
-      en: "Board-pattern header, section-wise questions and teacher answer key."
-    }
-  },
-  {
-    id: "bilingual-dpp",
-    title: {
-      hi: "द्विभाषी गणित DPP (Quadratic Eq.)",
-      en: "Bilingual Maths DPP (Quadratic Eq.)"
+      hi: "कक्षा 10 गणित: त्रिकोणमिति व निर्देशांक ज्यामिति",
+      en: "Class 10 Maths: Trigonometry & Coordinate Geometry"
     },
     tags: ["bilingual"],
-    pageCount: 1,
-    thumb: "/assets/samples/bilingual-dpp-thumb.jpg",
-    before: ["/assets/samples/bilingual-dpp-before.jpg"],
-    pages: ["/assets/samples/bilingual-dpp-after.jpg"],
+    pageCount: 6,
+    thumb: "/assets/samples/maths10-booklet/thumb.jpg",
+    before: [
+      "/assets/samples/maths10-booklet/before-1.jpg",
+      "/assets/samples/maths10-booklet/before-2.jpg"
+    ],
+    pages: [
+      "/assets/samples/maths10-booklet/page-1.jpg",
+      "/assets/samples/maths10-booklet/page-2.jpg",
+      "/assets/samples/maths10-booklet/page-3.jpg",
+      "/assets/samples/maths10-booklet/page-4.jpg",
+      "/assets/samples/maths10-booklet/page-5.jpg",
+      "/assets/samples/maths10-booklet/page-6.jpg"
+    ],
     description: {
-      hi: "हिंदी और English दोनों माध्यम के छात्रों के लिए एक ही शीट।",
-      en: "One clean sheet for both Hindi and English medium students."
+      hi: "6-पृष्ठ प्रिंटेड बुकलेट — सूत्र संकलन, मानक कोण सारणी, ऊँचाई-दूरी आरेख, त्रिभुज-केन्द्रक ग्राफ एवं 12 अभ्यास प्रश्न।",
+      en: "6-page branded booklet with formula sheet, trig table, heights & distances diagram, centroid graph, and 12 practice questions."
+    }
+  },
+  {
+    id: "maths12-calculus",
+    title: {
+      hi: "कक्षा 12 गणित: अवकलन, समाकलन व आव्यूह",
+      en: "Class 12 Maths: Calculus, Integration & Matrices"
+    },
+    tags: ["bilingual"],
+    pageCount: 4,
+    thumb: "/assets/samples/maths12-calculus/thumb.jpg",
+    before: [
+      "/assets/samples/maths12-calculus/before-1.jpg",
+      "/assets/samples/maths12-calculus/before-2.jpg"
+    ],
+    pages: [
+      "/assets/samples/maths12-calculus/page-1.jpg",
+      "/assets/samples/maths12-calculus/page-2.jpg",
+      "/assets/samples/maths12-calculus/page-3.jpg",
+      "/assets/samples/maths12-calculus/page-4.jpg"
+    ],
+    description: {
+      hi: "4-पृष्ठ बोर्ड रिवीजन शीट — अवकलन-समाकलन सारणी, छायांकित क्षेत्रफल ग्राफ, 3×3 सारणिक, क्रेमर नियम एवं 20 MCQs।",
+      en: "4-page board revision pack with derivatives/integrals, shaded area curve, 3×3 determinant, Cramer's rule, and 20 MCQs."
+    }
+  },
+  {
+    id: "maths10-graphs-dpp",
+    title: {
+      hi: "द्विघात समीकरण एवं परवलय ग्राफ (DPP)",
+      en: "Quadratic Equations & Parabola Graphs DPP"
+    },
+    tags: ["bilingual"],
+    pageCount: 2,
+    thumb: "/assets/samples/maths10-graphs-dpp/thumb.jpg",
+    before: [
+      "/assets/samples/maths10-graphs-dpp/before-1.jpg",
+      "/assets/samples/maths10-graphs-dpp/before-2.jpg"
+    ],
+    pages: [
+      "/assets/samples/maths10-graphs-dpp/page-1.jpg",
+      "/assets/samples/maths10-graphs-dpp/page-2.jpg"
+    ],
+    description: {
+      hi: "2-पृष्ठ द्विभाषी DPP — परवलय ग्राफ (मूल, शीर्ष व अक्ष सहित), संख्या रेखा, 10 प्रश्न एवं चरणबद्ध हल।",
+      en: "2-page bilingual DPP featuring plotted parabola y = x² - 4x + 3, number line, 10 problems, and complete worked solutions."
+    }
+  },
+  {
+    id: "science10-numericals",
+    title: {
+      hi: "कक्षा 10 भौतिकी: विद्युत व प्रकाश संख्यात्मक",
+      en: "Class 10 Physics: Electricity & Light Numericals"
+    },
+    tags: ["bilingual"],
+    pageCount: 4,
+    thumb: "/assets/samples/science10-numericals/thumb.jpg",
+    before: [
+      "/assets/samples/science10-numericals/before-1.jpg",
+      "/assets/samples/science10-numericals/before-2.jpg"
+    ],
+    pages: [
+      "/assets/samples/science10-numericals/page-1.jpg",
+      "/assets/samples/science10-numericals/page-2.jpg",
+      "/assets/samples/science10-numericals/page-3.jpg",
+      "/assets/samples/science10-numericals/page-4.jpg"
+    ],
+    description: {
+      hi: "4-पृष्ठ फिजिक्स पैक — सूत्र तालिका, श्रेणी/पार्श्व/मिश्रित परिपथ आरेख, अवतल दर्पण व उत्तल लेंस किरण आरेख एवं 12 प्रश्न।",
+      en: "4-page physics pack with formula sheet, series/parallel/mixed circuits, mirror/lens ray diagrams, and 12 numericals."
+    }
+  },
+  {
+    id: "hindi-test-board",
+    title: {
+      hi: "बिहार बोर्ड पैटर्न मॉडल टेस्ट पेपर — हिंदी (70 अंक)",
+      en: "Bihar Board Pattern Hindi Test Paper (70 Marks)"
+    },
+    tags: ["hi"],
+    pageCount: 3,
+    thumb: "/assets/samples/hindi-test-board/thumb.jpg",
+    before: [
+      "/assets/samples/hindi-test-board/before-1.jpg",
+      "/assets/samples/hindi-test-board/before-2.jpg"
+    ],
+    pages: [
+      "/assets/samples/hindi-test-board/page-1.jpg",
+      "/assets/samples/hindi-test-board/page-2.jpg",
+      "/assets/samples/hindi-test-board/page-3.jpg"
+    ],
+    description: {
+      hi: "3-पृष्ठ पूर्ण बोर्ड प्रश्न-पत्र — वस्तुनिष्ठ, लघु/दीर्घ उत्तरीय, व्याकरण, अपठित गद्यांश एवं शिक्षक उत्तर कुंजी।",
+      en: "3-page 70-mark BSEB-style Hindi test paper with MCQs, grammar, unseen passage, and teacher marking scheme."
+    }
+  },
+  {
+    id: "history10-notes",
+    title: {
+      hi: "कक्षा 10 इतिहास: भारत में राष्ट्रवाद (1857–1947)",
+      en: "Class 10 History: Nationalism in India (1857–1947)"
+    },
+    tags: ["hi"],
+    pageCount: 4,
+    thumb: "/assets/samples/history10-notes/thumb.jpg",
+    before: [
+      "/assets/samples/history10-notes/before-1.jpg",
+      "/assets/samples/history10-notes/before-2.jpg"
+    ],
+    pages: [
+      "/assets/samples/history10-notes/page-1.jpg",
+      "/assets/samples/history10-notes/page-2.jpg",
+      "/assets/samples/history10-notes/page-3.jpg",
+      "/assets/samples/history10-notes/page-4.jpg"
+    ],
+    description: {
+      hi: "4-पृष्ठ रिवीजन नोट्स — एक-पृष्ठ सारांश, रंगीन 1857–1947 कालरेखा, आंदोलन तुलना सारणी एवं 30 वस्तुनिष्ठ प्रश्न।",
+      en: "4-page revision notes with one-page summary, colour-coded 1857–1947 timeline, movements comparison table, and 30 MCQs."
+    }
+  },
+  {
+    id: "chemistry10-equations",
+    title: {
+      hi: "कक्षा 10 रसायन: समीकरण, pH स्केल व मोल संकल्पना",
+      en: "Class 10 Chemistry: Equations, pH Scale & Mole Concept"
+    },
+    tags: ["bilingual"],
+    pageCount: 3,
+    thumb: "/assets/samples/chemistry10-equations/thumb.jpg",
+    before: [
+      "/assets/samples/chemistry10-equations/before-1.jpg",
+      "/assets/samples/chemistry10-equations/before-2.jpg"
+    ],
+    pages: [
+      "/assets/samples/chemistry10-equations/page-1.jpg",
+      "/assets/samples/chemistry10-equations/page-2.jpg",
+      "/assets/samples/chemistry10-equations/page-3.jpg"
+    ],
+    description: {
+      hi: "3-पृष्ठ केमिस्ट्री शीट — संतुलित समीकरण तालिका, रंगीन 0–14 pH स्केल, 8 मोल संख्यात्मक हल एवं 10 MCQs।",
+      en: "3-page chemistry sheet with balanced equations table, coloured 0–14 pH scale bar, 8 solved mole numericals, and 10 MCQs."
+    }
+  },
+  {
+    id: "weekly-dpp-pack",
+    title: {
+      hi: "साप्ताहिक DPP पैक (गणित, विज्ञान, हिंदी व GK)",
+      en: "Weekly Partner DPP Pack (Maths, Science, Hindi & GK)"
+    },
+    tags: ["bilingual"],
+    pageCount: 4,
+    thumb: "/assets/samples/weekly-dpp-pack/thumb.jpg",
+    before: [
+      "/assets/samples/weekly-dpp-pack/before-1.jpg",
+      "/assets/samples/weekly-dpp-pack/before-2.jpg"
+    ],
+    pages: [
+      "/assets/samples/weekly-dpp-pack/page-1.jpg",
+      "/assets/samples/weekly-dpp-pack/page-2.jpg",
+      "/assets/samples/weekly-dpp-pack/page-3.jpg",
+      "/assets/samples/weekly-dpp-pack/page-4.jpg"
+    ],
+    description: {
+      hi: "4-पृष्ठ मंथली पार्टनर सैंपल — एकसमान कोचिंग ब्रांडिंग के साथ 4 विषयों की दैनिक अभ्यास शीट्स व उत्तर कुंजी।",
+      en: "4-page monthly-partner sample showing consistent institute branding across Maths, Science, Hindi, and GK daily sheets."
     }
   }
 ];
 
 export const TEMPLATES = [
-  "history-mcq",
-  "science-formula",
-  "hindi-test-paper",
-  "bilingual-dpp"
+  "maths10-booklet",
+  "maths12-calculus",
+  "maths10-graphs-dpp",
+  "science10-numericals",
+  "hindi-test-board",
+  "history10-notes",
+  "chemistry10-equations",
+  "weekly-dpp-pack"
 ];
 
 export const SUBJECT_SUGGESTIONS = {
