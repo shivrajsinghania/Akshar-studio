@@ -353,8 +353,48 @@ function wireHiddenAdminAccess() {
   });
 }
 
+function initThemeToggle() {
+  const btn = document.getElementById("theme-toggle");
+  const root = document.documentElement;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    if (isDark) {
+      root.setAttribute("data-theme", "dark");
+    } else {
+      root.removeAttribute("data-theme");
+    }
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("title", isDark ? "Light theme" : "Dark theme");
+    }
+    if (metaTheme) {
+      metaTheme.setAttribute("content", isDark ? "#0F1724" : "#1B2A41");
+    }
+  }
+
+  let saved = "light";
+  try {
+    saved = localStorage.getItem("akshar-theme") || "light";
+  } catch {}
+  applyTheme(saved);
+
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try {
+        localStorage.setItem("akshar-theme", next);
+      } catch {}
+    });
+  }
+}
+
 function boot() {
   initLang();
+  initThemeToggle();
   trackEvent("page_visit", window.location.pathname || "/");
 
   document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
