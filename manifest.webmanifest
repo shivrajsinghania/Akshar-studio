@@ -1,0 +1,33 @@
+{
+  "name": "Akshar Studio — Notes, MCQs & Print-Ready PDFs",
+  "short_name": "Akshar Studio",
+  "description": "Clean, compact, print-ready PDFs, MCQs, test papers & books for coaching institutes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FBF7EE",
+  "theme_color": "#1B2A41",
+  "lang": "hi",
+  "categories": ["education", "productivity", "business"],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

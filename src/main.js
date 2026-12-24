@@ -419,6 +419,16 @@ function boot() {
 
   // Fetch live settings from /api/settings in parallel (2.5s timeout; falls back silently to config.js)
   loadRemoteSettings(2500);
+
+  // Register lightweight PWA service worker
+  if ("serviceWorker" in navigator) {
+    const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    if (location.protocol === "https:" || isLocal) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+  }
 }
 
 if (document.readyState === "loading") {
