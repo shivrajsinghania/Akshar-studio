@@ -43,6 +43,58 @@ export function getDefaultQty(service) {
   }
 }
 
+export function getQtyUnitLabel(service) {
+  const lang = document.documentElement.lang === "en" ? "en" : "hi";
+  if (service === "mcq" || service === "qbank") return lang === "en" ? "questions" : "प्रश्न";
+  if (service === "ppt") return lang === "en" ? "slides" : "स्लाइड";
+  if (service === "poster") return lang === "en" ? "designs" : "डिज़ाइन";
+  return lang === "en" ? "pages" : "पेज";
+}
+
+export function getMinQtyForService(service, complexity, rates, minAmount) {
+  const target = Math.max(0, Number(minAmount) || 0);
+  if (target === 0) return 1;
+  if (service === "notes") {
+    const rate = complexity === "heavy" ? rates.notes.heavy : rates.notes.clean;
+    return Math.max(1, Math.ceil(target / (rate || 30)));
+  }
+  if (service === "book") {
+    const bookCfg = rates.book || { clean: 18, heavy: 25 };
+    const rate = complexity === "heavy" ? bookCfg.heavy : bookCfg.clean;
+    return Math.max(1, Math.ceil(target / (rate || 18)));
+  }
+  if (service === "test") {
+    return Math.max(1, Math.ceil(target / (rates.test?.perPage || 60)));
+  }
+  if (service === "ppt") {
+    return Math.max(1, Math.ceil(target / (rates.ppt?.perSlide || 15)));
+  }
+  if (service === "poster") {
+    return Math.max(1, Math.ceil(target / (rates.poster?.perDesign || 80)));
+  }
+  if (service === "mcq") {
+    const rate = rates.mcq?.perQuestion || 1;
+    const b1 = rates.mcq?.bundles?.[0];
+    const b2 = rates.mcq?.bundles?.[1];
+    const b3 = rates.mcq?.bundles?.[2];
+    if (b1 && b1.price >= target) return Math.max(1, Math.ceil(target / rate));
+    if (b2 && b2.price >= target) return b1 ? b1.upTo + 1 : 101;
+    if (b3 && b3.price >= target) return b2 ? b2.upTo + 1 : 151;
+    return b3 ? b3.upTo + 1 : 201;
+  }
+  if (service === "qbank") {
+    const rate = rates.qbank?.perQuestion || 1;
+    const b1 = rates.qbank?.bundles?.[0];
+    const b2 = rates.qbank?.bundles?.[1];
+    const b3 = rates.qbank?.bundles?.[2];
+    if (b1 && b1.price >= target) return Math.max(1, Math.ceil(target / rate));
+    if (b2 && b2.price >= target) return b1 ? b1.upTo + 1 : 101;
+    if (b3 && b3.price >= target) return b2 ? b2.upTo + 1 : 201;
+    return b3 ? b3.upTo + 1 : 501;
+  }
+  return 1;
+}
+
 export function getUrgentLabelText(service, rates = RATES) {
   const u = rates.urgent || RATES.urgent;
   if (service === "retainer") {
@@ -135,9 +187,9 @@ export function estimate(state, config = RATES) {
     if (qty <= b1.upTo) {
       baseMin = baseMax = Math.min(qty * qb.perQuestion, b1.price);
     } else if (qty <= b2.upTo) {
-      baseMin = baseMax = b2.price;
+      baseMin = baseMax = Math.min(b1.price + (qty - b1.upTo) * qb.perQuestion, b2.price);
     } else if (qty <= b3.upTo) {
-      baseMin = baseMax = b3.price;
+      baseMin = baseMax = Math.min(b2.price + (qty - b2.upTo) * qb.perQuestion, b3.price);
     } else {
       baseMin = baseMax = b3.price + (qty - qb.overflowFrom) * qb.overflowPerQuestion;
     }
@@ -151,9 +203,9 @@ export function estimate(state, config = RATES) {
     if (qty <= b100.upTo) {
       baseMin = baseMax = Math.min(qty * config.mcq.perQuestion, b100.price);
     } else if (qty <= b150.upTo) {
-      baseMin = baseMax = b150.price;
+      baseMin = baseMax = Math.min(b100.price + (qty - b100.upTo) * config.mcq.perQuestion, b150.price);
     } else if (qty <= b200.upTo) {
-      baseMin = baseMax = b200.price;
+      baseMin = baseMax = Math.min(b150.price + (qty - b150.upTo) * config.mcq.perQuestion, b200.price);
     } else {
       baseMin =
         baseMax =
@@ -165,7 +217,9 @@ export function estimate(state, config = RATES) {
   } else if (service === "test") {
     const raw = qty * config.test.perPage;
     serviceMin = Math.max(config.minimumOrder, config.test.min || 0);
-    if (qty <= 4) {
+    if (qty === 2) {
+      baseMin = baseMax = Math.min(raw, 49);
+    } else if (qty <= 4) {
       baseMin = baseMax = Math.min(raw, config.test.max4Pages);
     } else {
       baseMin = baseMax = raw;
@@ -202,8 +256,10 @@ export function estimate(state, config = RATES) {
 
   let totalMin = Math.round(baseMin + urgentFee);
   let totalMax = Math.round(baseMax + urgentFee);
+  let minAdjustment = 0;
 
   if (service !== "retainer" && totalMin < serviceMin) {
+    minAdjustment = serviceMin - totalMin;
     totalMin = serviceMin;
     if (totalMax < serviceMin) totalMax = serviceMin;
     note = note ? `${note},minimum` : "minimum";
@@ -221,9 +277,13 @@ export function estimate(state, config = RATES) {
     lines.push({ type: "urgent", amount: urgentFee });
   }
 
+  if (minAdjustment > 0) {
+    lines.push({ type: "min_adjustment", amount: minAdjustment, min: serviceMin });
+  }
+
   lines.push({ type: "branding", amount: config.brandingSetup.firstOrder });
 
-  return { valid: true, min: totalMin, max: totalMax, lines, note, packagePages };
+  return { valid: true, min: totalMin, max: totalMax, lines, note, packagePages, serviceMin, minApplied: minAdjustment > 0, minAdjustment };
 }
 
 export function formatEstimateRange(res) {
@@ -315,6 +375,9 @@ export function initCalculator(onApplyToOrder) {
         if (line.type === "urgent") {
           return `<li><span>${t("calcUrgentLine")}</span><strong>+${formatINR(line.amount)}</strong></li>`;
         }
+        if (line.type === "min_adjustment") {
+          return `<li class="calc-line--min"><span>${t("calcMinLine", { min: formatINR(line.min) })}</span><strong>+${formatINR(line.amount)}</strong></li>`;
+        }
         if (line.type === "priority_included") {
           return `<li><span>${t("calcPriorityIncluded")}</span><strong>${t("calcFree")}</strong></li>`;
         }
@@ -326,8 +389,13 @@ export function initCalculator(onApplyToOrder) {
       .join("");
 
     const notesHtml = [];
-    if (res.note && res.note.includes("minimum")) {
-      notesHtml.push(`<p class="field__hint">${t("calcMinApplied")}</p>`);
+    if (res.minApplied) {
+      const minQty = getMinQtyForService(state.service, state.complexity, liveRates, res.serviceMin);
+      const unitText = getQtyUnitLabel(state.service);
+      const minFormatted = formatINR(res.serviceMin);
+      const msg = t("calcMinApplied", { min: minFormatted, qty: minQty, unit: unitText });
+      const btnLabel = t("calcMinAction", { qty: minQty, unit: unitText, min: minFormatted });
+      notesHtml.push(`<div class="calc-min-notice" role="status" aria-live="polite"><p class="calc-min-notice__text"><strong>${minFormatted} min order:</strong> ${msg}</p><button type="button" class="calc-min-notice__btn" data-set-min-qty="${minQty}">${btnLabel}</button></div>`);
     }
     if (res.note && res.note.includes("unsure")) {
       notesHtml.push(`<p class="field__hint">${t("calcUnsureNote")}</p>`);
@@ -338,6 +406,18 @@ export function initCalculator(onApplyToOrder) {
       <ul class="calc-lines">${lineItems}</ul>
       ${notesHtml.join("")}
     `;
+
+    const minBtn = resultBox.querySelector("[data-set-min-qty]");
+    if (minBtn) {
+      minBtn.addEventListener("click", () => {
+        const nextQty = minBtn.getAttribute("data-set-min-qty");
+        if (nextQty) {
+          state.qty = nextQty;
+          qtyInput.value = nextQty;
+          render();
+        }
+      });
+    }
 
     if (waBtn) {
       const brandName = pickLang(getLiveBrand().name);
