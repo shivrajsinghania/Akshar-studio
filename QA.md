@@ -35,3 +35,10 @@
 - [ ] Gallery lightbox on mobile: swipe between pages, pinch-zoom does not accidentally swipe, Escape / Close returns focus to card.
 - [ ] Live Admin on Neon: log in at `/admin.html`, add WhatsApp + UPI QR, click **Make active**, and verify public site reflects changes in an incognito tab after ~60 seconds.
 - [ ] Security headers & cache headers on `/api/settings` and `/api/admin/*` (`no-store`, `noindex`).
+
+### Part D — WebP HD Pipeline, Slow-Internet & UI Polish (2026-12-21)
+- [x] Converted all 8 sample packs from JPG (**7.31 MB**) to tiered WebP (**2.78 MB total**, **62% reduction**): `thumb.webp` (~18 KB), `before-*.webp` (~23 KB), full HD `1000×1414` `page-*.webp` (54–77 KB), and `page-*-mini.webp` (2.5–3.1 KB for lightbox strip). Removed 12 unused legacy root JPGs.
+- [x] Replaced custom `data-src` lazy loader with native `loading="lazy"` + `decoding="async"`, preloaded hero WebPs with `fetchpriority="high"`, and guarded `onSettingsChange` so `/api/settings` never wipes loaded sample images.
+- [x] Added automatic `.jpg` → `.webp` upgrade for legacy local sample URLs in `src/settings.js` (`normalizeSample()`).
+- [x] Fixed unconfigured WhatsApp links (no longer open blank `target="_blank"` `#` tabs), replaced Unicode `✕` modal close buttons with inline SVGs, fixed double modal scrollbars and clipped pagination (`58dvh`), hid desktop pinch-zoom hint, made sticky header solid, aligned calculator `2×2` grid, single-row sample tabs, and footer baselines.
+- [x] Updated `vercel.json` sample cache (`max-age=2592000, stale-while-revalidate=31536000`), `api/settings.js` edge cache (`s-maxage=300, stale-while-revalidate=600`), `ARCHITECTURE.md` (with full codebase tree), `README.md`, and `admin.html` `.webp` placeholders.

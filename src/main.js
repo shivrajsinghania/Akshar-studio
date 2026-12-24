@@ -13,14 +13,34 @@ function wireWhatsappLinks() {
   const brand = getLiveBrand();
   const defaultMsg = pickLang(brand.whatsappDefaultText);
   const href = buildWhatsappUrl(defaultMsg);
+  const configured = href !== "#";
+
   document.querySelectorAll("[data-wa-link]").forEach((a) => {
-    a.setAttribute("href", href);
+    if (configured) {
+      a.setAttribute("href", href);
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+    } else {
+      // Avoid opening blank/duplicate tabs when WhatsApp number is not set
+      a.setAttribute("href", "#workbench");
+      a.removeAttribute("target");
+      a.removeAttribute("rel");
+    }
   });
 
   const deleteBtn = document.getElementById("privacy-delete-wa");
   if (deleteBtn) {
     const msg = `नमस्ते, कृपया मेरे ऑर्डर की मूल सामग्री हटा दें। ऑर्डर कोड: `;
-    deleteBtn.setAttribute("href", buildWhatsappUrl(msg));
+    const deleteHref = buildWhatsappUrl(msg);
+    if (deleteHref !== "#") {
+      deleteBtn.setAttribute("href", deleteHref);
+      deleteBtn.setAttribute("target", "_blank");
+      deleteBtn.setAttribute("rel", "noopener noreferrer");
+    } else {
+      deleteBtn.setAttribute("href", "#workbench");
+      deleteBtn.removeAttribute("target");
+      deleteBtn.removeAttribute("rel");
+    }
   }
 }
 
@@ -47,18 +67,31 @@ function renderHeroVisual() {
   const afterBox = document.getElementById("hero-after-sheet");
   if (!beforeBox || !afterBox || !first) return;
 
+  // Use lightweight WebP assets for hero preview cards (fast LCP on low-RAM devices)
   const beforeSrc = sanitizeImageUrl(first.before?.[0] || "");
-  const afterSrc = sanitizeImageUrl(first.pages?.[0] || first.after || "");
+  const afterSrc = sanitizeImageUrl(first.thumb || first.pages?.[0] || first.after || "");
 
   if (beforeSrc && afterSrc) {
+    const prevBefore = beforeBox.querySelector("img")?.getAttribute("src");
+    const prevAfter = afterBox.querySelector("img")?.getAttribute("src");
+    if (prevBefore === beforeSrc && prevAfter === afterSrc) return;
+
     beforeBox.innerHTML = `
       <span class="hero-sheet__badge">${escapeHtml(t("heroBeforeLabel"))}</span>
-      <img src="${escapeHtml(beforeSrc)}" alt="${escapeHtml(t("heroBeforeLabel"))}" width="300" height="400" decoding="async">
+      <img class="img-smooth" src="${escapeHtml(beforeSrc)}" alt="${escapeHtml(t("heroBeforeLabel"))}" width="400" height="565" fetchpriority="high" decoding="async">
     `;
     afterBox.innerHTML = `
       <span class="hero-sheet__badge hero-sheet__badge--after">${escapeHtml(t("heroAfterLabel"))}</span>
-      <img src="${escapeHtml(afterSrc)}" alt="${escapeHtml(t("heroAfterLabel"))}" width="300" height="400" decoding="async">
+      <img class="img-smooth" src="${escapeHtml(afterSrc)}" alt="${escapeHtml(t("heroAfterLabel"))}" width="400" height="565" fetchpriority="high" decoding="async">
     `;
+
+    [beforeBox, afterBox].forEach((box) => {
+      const img = box.querySelector("img");
+      if (!img) return;
+      const done = () => img.classList.add("is-loaded");
+      if (img.complete && img.naturalWidth > 0) done();
+      else img.addEventListener("load", done, { once: true });
+    });
   }
 }
 
@@ -95,6 +128,9 @@ function renderServices(onEstimateService, onOrderService) {
         const title = pickLang(srv.title);
         const msg = `नमस्ते ${brandName}, मुझे "${title}" के लिए कस्टम रेट जानना है।`;
         const href = buildWhatsappUrl(msg);
+        if (href === "#") {
+          return `<a class="more-chip" href="#workbench" data-jump-tab="order">${escapeHtml(title)}</a>`;
+        }
         return `<a class="more-chip" href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>`;
       })
       .join("");
@@ -195,10 +231,11 @@ function initWorkbenchTabs() {
     });
   });
 
-  document.querySelectorAll("[data-jump-tab]").forEach((el) => {
-    el.addEventListener("click", () => {
-      activate(el.dataset.jumpTab);
-    });
+  document.addEventListener("click", (e) => {
+    const jumper = e.target.closest("[data-jump-tab]");
+    if (jumper) {
+      activate(jumper.dataset.jumpTab);
+    }
   });
 
   activate("pricing");
@@ -279,6 +316,8 @@ function wireFooterContacts() {
       emailLink.textContent = brand.email;
       emailLink.hidden = false;
     } else {
+      emailLink.removeAttribute("href");
+      emailLink.textContent = "";
       emailLink.hidden = true;
     }
   }
@@ -331,6 +370,8 @@ function boot() {
   const galleryApi = initGallery((templateId) => orderApi?.selectTemplate(templateId));
   initStatusLookup();
 
+  let lastSamplesSignature = JSON.stringify(getLiveSamples());
+
   const onEstimateService = (serviceId) => {
     calcApi?.setService(serviceId);
     switchTab("pricing");
@@ -367,8 +408,13 @@ function boot() {
     renderAllDynamic();
     calcApi?.refresh?.();
     orderApi?.refresh?.();
-    sliderApi?.refresh?.();
-    galleryApi?.refresh?.();
+    // Avoid wiping & re-downloading already-loaded sample images if samples didn't change
+    const nextSig = JSON.stringify(getLiveSamples());
+    if (nextSig !== lastSamplesSignature) {
+      lastSamplesSignature = nextSig;
+      sliderApi?.refresh?.();
+      galleryApi?.refresh?.();
+    }
   });
 
   // Fetch live settings from /api/settings in parallel (2.5s timeout; falls back silently to config.js)

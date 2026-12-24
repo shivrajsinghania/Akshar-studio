@@ -424,15 +424,15 @@ export function initOrderForm(onSwitchWorkbenchTab) {
       return;
     }
 
+    // Queue fire-and-forget logging BEFORE navigating away (sendBeacon is non-blocking)
+    logOrderInBackground(st, ref, est);
+
     // Synchronous WhatsApp handoff (never await before navigation)
     const waUrl = buildWhatsappUrl(messageText);
     showFallbackCard(waUrl, messageText, ref);
     if (waUrl && waUrl !== "#") {
       window.location.href = waUrl;
     }
-
-    // Fire-and-forget logging AFTER navigation is triggered
-    logOrderInBackground(st, ref, est);
   });
 
   onLangChange(updateEstimateCard);

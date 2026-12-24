@@ -1,6 +1,6 @@
 # Akshar Studio (अक्षर स्टूडियो)
 
-Bilingual (**Hindi + English**), zero-build static ES-module website for coaching institutes — focused on turning handwritten notes and scans into clean, compact, print-ready branded PDFs within 24 hours ("Preview first, pay later").
+Bilingual (**Hindi + English**), zero-build static ES-module website for coaching institutes — turning handwritten notes and scans into clean, compact, print-ready branded PDFs within 24 hours ("Preview first, pay later").
 
 - **Live Website:** https://akshar-studio-swart.vercel.app
 - **Repository:** https://github.com/shivrajsinghania/Akshar-studio
@@ -23,52 +23,52 @@ Bilingual (**Hindi + English**), zero-build static ES-module website for coachin
 
 ## Key Features
 
+- **Fast on Slow Internet & 2 GB RAM PCs:** Tiered **full-HD WebP** samples (`thumb.webp` ~18 KB, `page-N-mini.webp` ~2.8 KB, full `1000×1414` `page-N.webp` 54–77 KB — **62% smaller overall**), native lazy loading, hero preloads, edge-cached `/api/settings`, and lightweight `transform`/`opacity` 60fps transitions.
 - **Bilingual UI (हिं / EN):** Instant toggle across headings, `<title>`, meta description, placeholders, service cards, calculator, forms, FAQs, and status messages.
-- **Colourful Printed-Paper Backgrounds:** Pure-CSS stationery wallpapers per section (ruled notebook, emerald graph paper, blueprint dot grid, OMR bubble sheet, warm crimson stripes, yellow legal pad, ink navy dot footer) separated by CMYK registration bars, with solid white high-contrast cards.
-- **Uncrushed Sample Showcase:** Interactive Before/After comparison slider (`3:4`, `object-fit: contain`) paired with a 4-column sample gallery and Esc-closable lightbox modal.
-- **3-Tab Studio Workbench:** Price Calculator (4 core services + WhatsApp custom quote), Clean 2-Step Order Form with local-only fallback notice, and Order Status / Preview lookup.
-- **Hidden Owner-Only Admin Console (`/admin.html`):** Zero public links, `noindex` headers, `robots.txt` disallowed. First visit prompts the owner to create a private PIN (min 6 digits), stored only in `localStorage` as a salted SHA-256 hash (`akshar_admin_pin_v1`) with 5-attempt / 30-second lockout.
-- **Serverless Backend (`apps-script/Code.gs`):** Google Sheets + Telegram instant order alerts via Google Apps Script.
+- **Colourful Printed-Paper Backgrounds:** Pure-CSS stationery wallpapers per section separated by CMYK registration bars, with solid white high-contrast cards.
+- **HD Multi-Page Sample Showcase:** Single-row scrollable tabs, responsive Before/After comparison slider, 4-column sample gallery, and single-scroll multi-page lightbox modal (swipe, keyboard arrows, mini strip, Esc-closable).
+- **3-Tab Studio Workbench:** Price Calculator (`2×2` + full-width grid), 3-field WhatsApp-first Order Form, and optional Order Status / Preview lookup (hidden until enabled in Admin).
+- **Hidden Dual-Mode Owner Admin (`/admin.html`):** Open via `Ctrl+Shift+A` or **5 quick taps** on the footer brand name. Runs in **Live Mode** (Neon Postgres + `scrypt` password login + HttpOnly session cookie) or **Local Mode** (browser PIN + `Download config.js`).
 
 ---
 
 ## Local Development & Pre-Deploy Checks
 
-No build step or `npm install` is required.
+No build step is required for the static site.
 
 ```bash
 # Preview locally
 python -m http.server 8000
 ```
 
-**Run both tests before every deploy (both must pass):**
+**Run all 4 tests before deploying:**
 
 ```bash
 node tests/calculator.test.mjs
+node tests/samples.test.mjs
+node tests/validate.test.mjs
 node tests/config.test.mjs
 ```
 
-> **Important:** Run `node tests/config.test.mjs` before every deploy; it must pass. It blocks deployment if `whatsappNumber`, `upi.id`, `upi.qrImage`, or `backend.ordersEndpoint` still hold empty/placeholder values.
-
 ---
 
-## Pre-Launch Configuration (`config.js`)
+## Pre-Launch Configuration (`config.js` or Live Admin)
 
-Fill in all `TODO_OWNER` fields in `config.js` before deploying:
+Update these via `/admin.html` (Live Mode with Neon Postgres) or directly in `config.js` as fallbacks:
 
 | Field | Description |
 | :--- | :--- |
 | `BRAND_CONFIG.whatsappNumber` | **Required:** 12-digit Indian WhatsApp number starting with `91` (e.g. `"919876543210"`). |
 | `BRAND_CONFIG.upi.id` | **Required:** Your real UPI ID for customer payments. |
 | `BRAND_CONFIG.upi.payeeName` | **Required:** Your real UPI payee name. |
-| `BRAND_CONFIG.upi.qrImage` | **Required:** Path to your real UPI QR image (replace `/assets/upi-qr.svg`). |
-| `BRAND_CONFIG.backend.ordersEndpoint` | **Required:** Deployed Google Apps Script Web App URL. |
-| `BRAND_CONFIG.owner` | Optional `{ name, city, tagline, phone }`; renders an "About" trust block above FAQ when `name` and `city` are filled. |
+| `BRAND_CONFIG.upi.qrImage` | **Required:** Path or compressed QR image uploaded via Admin. |
+| `BRAND_CONFIG.backend.ordersEndpoint` | Optional Google Apps Script Web App URL for Sheets + Telegram logging. |
+| `BRAND_CONFIG.owner` | Optional `{ name, city, tagline, phone }`; shows the "About" trust block above FAQ when `name` and `city` are filled. |
 
 ---
 
 ## Documentation
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — System design, data flows, printed-wallpaper CSS system, and security model.
-- [DEPLOYMENT.md](./DEPLOYMENT.md) — Vercel deployment and step-by-step Google Apps Script + Telegram setup.
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Complete codebase tree, system diagram, tiered HD WebP pipeline, and security model.
+- [DEPLOYMENT.md](./DEPLOYMENT.md) — Vercel deployment, Neon Postgres Live Admin setup, and Google Apps Script + Telegram guide.
 - [QA.md](./QA.md) — Automated test, security scan, and responsive layout verification log.

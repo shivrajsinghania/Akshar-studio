@@ -21,6 +21,8 @@
   <meta name="twitter:image" content="/assets/og-image.jpg">
 
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preload" as="image" href="/assets/samples/maths10-booklet/before-1.webp" type="image/webp">
+  <link rel="preload" as="image" href="/assets/samples/maths10-booklet/thumb.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
@@ -161,7 +163,6 @@
             <div id="ba-stage" class="ba-stage"></div>
             <div id="ba-pager" class="ba-pager" hidden></div>
           </div>
-          <p class="sample-demo-caption" data-i18n="sampleDemoCaption">प्रदर्शन के लिए बनाए गए सैंपल पेज। दिखाए गए संस्थानों के नाम उदाहरण हैं।</p>
         </div>
 
         <div class="samples-gallery-block">
@@ -543,7 +544,7 @@
   <dialog id="lightbox-modal" class="modal" aria-labelledby="lightbox-title">
     <div class="modal__head">
       <h3 id="lightbox-title" style="margin:0"></h3>
-      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें">✕</button>
+      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="lightbox-body" class="modal__body"></div>
   </dialog>
@@ -551,7 +552,7 @@
   <dialog id="preview-modal" class="modal" aria-labelledby="preview-modal-title">
     <div class="modal__head">
       <h3 id="preview-modal-title" style="margin:0"></h3>
-      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें">✕</button>
+      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="preview-modal-body" class="modal__body"></div>
   </dialog>
@@ -559,20 +560,20 @@
   <dialog id="privacy-modal" class="modal" aria-labelledby="privacy-title">
     <div class="modal__head">
       <h3 id="privacy-title" style="margin:0" data-i18n="privacyTitle">गोपनीयता नीति</h3>
-      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें">✕</button>
+      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="modal__body">
       <p data-i18n="privacyBody1"></p>
       <p data-i18n="privacyBody2"></p>
       <p data-i18n="privacyBody3"></p>
-      <a id="privacy-delete-wa" class="btn btn--whatsapp btn--sm" href="#workbench" target="_blank" rel="noopener noreferrer" data-i18n="privacyDeleteBtn">मेरी सामग्री हटाएँ (WhatsApp)</a>
+      <a id="privacy-delete-wa" class="btn btn--whatsapp btn--sm" href="#workbench" data-i18n="privacyDeleteBtn">मेरी सामग्री हटाएँ (WhatsApp)</a>
     </div>
   </dialog>
 
   <dialog id="refund-modal" class="modal" aria-labelledby="refund-title">
     <div class="modal__head">
       <h3 id="refund-title" style="margin:0" data-i18n="refundTitle">सुधार और रिफ़ंड नीति</h3>
-      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें">✕</button>
+      <button type="button" class="modal__close" data-close-modal data-i18n-aria="lightboxClose" aria-label="बंद करें"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="modal__body">
       <p data-i18n="refundBody1"></p>

@@ -324,13 +324,13 @@ export function validateFeatures(features) {
   if (!features || typeof features !== "object" || Array.isArray(features)) {
     return { ok: false, error: "Features must be an object." };
   }
-  return {
-    ok: true,
-    value: {
-      statusLookup: Boolean(features.statusLookup),
-      formUpload: Boolean(features.formUpload)
-    }
+  const value = {
+    statusLookup: Boolean(features.statusLookup),
+    formUpload: Boolean(features.formUpload)
   };
+  if (features.socialProof !== undefined) value.socialProof = Boolean(features.socialProof);
+  if (features.codeSuffix !== undefined) value.codeSuffix = Boolean(features.codeSuffix);
+  return { ok: true, value };
 }
 
 export function validateSetting(key, value) {

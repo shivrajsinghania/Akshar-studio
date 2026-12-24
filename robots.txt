@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin.html
 
-Sitemap: /sitemap.xml
+Sitemap: https://akshar-studio-swart.vercel.app/sitemap.xml

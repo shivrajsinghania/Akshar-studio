@@ -24,6 +24,17 @@ export function initSlider() {
     }
   }
 
+  function wireStageImages() {
+    stageEl.querySelectorAll("img.img-smooth").forEach((img) => {
+      const markLoaded = () => img.classList.add("is-loaded");
+      if (img.complete && img.naturalWidth > 0) {
+        markLoaded();
+      } else {
+        img.addEventListener("load", markLoaded, { once: true });
+      }
+    });
+  }
+
   function renderTabs() {
     tabsEl.innerHTML = list
       .map(
@@ -84,19 +95,20 @@ export function initSlider() {
     if (!beforeSrc) {
       stageEl.innerHTML = `
         <div class="ba-layer ba-layer--single">
-          <img src="${escapeHtml(afterSrc)}" alt="${escapeHtml(t("baFinishedOnly"))} — ${escapeHtml(title)}" width="600" height="800" decoding="async">
+          <img class="img-smooth" src="${escapeHtml(afterSrc)}" alt="${escapeHtml(t("baFinishedOnly"))} — ${escapeHtml(title)}" width="1000" height="1414" loading="lazy" decoding="async">
         </div>
         <span class="stamp stamp--leaf ba-label ba-label--after">${escapeHtml(t("baFinishedOnly"))}</span>
       `;
+      wireStageImages();
       return;
     }
 
     stageEl.innerHTML = `
       <div class="ba-layer ba-layer--before">
-        <img src="${escapeHtml(beforeSrc)}" alt="${escapeHtml(t("baBefore"))} — ${escapeHtml(title)}" width="600" height="800" decoding="async">
+        <img class="img-smooth" src="${escapeHtml(beforeSrc)}" alt="${escapeHtml(t("baBefore"))} — ${escapeHtml(title)}" width="1000" height="1414" loading="lazy" decoding="async">
       </div>
       <div class="ba-layer ba-layer--after">
-        <img src="${escapeHtml(afterSrc)}" alt="${escapeHtml(t("baAfter"))} — ${escapeHtml(title)}" width="600" height="800" decoding="async">
+        <img class="img-smooth" src="${escapeHtml(afterSrc)}" alt="${escapeHtml(t("baAfter"))} — ${escapeHtml(title)}" width="1000" height="1414" loading="lazy" decoding="async">
       </div>
       <span class="stamp ba-label ba-label--before">${escapeHtml(t("baBefore"))}</span>
       <span class="stamp stamp--leaf ba-label ba-label--after">${escapeHtml(t("baAfter"))}</span>
@@ -119,6 +131,8 @@ export function initSlider() {
         aria-valuenow="${Math.round(split)}"
       >
     `;
+
+    wireStageImages();
 
     const range = stageEl.querySelector(".ba-range");
     if (range) {
@@ -160,6 +174,7 @@ export function initSlider() {
     trackEvent("sample_view", list[activeIndex]?.id || "");
     renderTabs();
     renderStage();
+    btn.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest", inline: "center" });
   });
 
   pagerEl?.addEventListener("click", (e) => {

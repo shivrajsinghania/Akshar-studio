@@ -81,12 +81,12 @@ function sendTelegramAlert(order) {
     `New Order: ${order.code}`,
     `Coaching: ${order.coaching}`,
     order.director ? `Director: ${order.director}` : "",
-    `WhatsApp: +91${order.phone}`,
-    `Board/Class: ${order.board} | Class ${order.classes}`,
-    `Subject/Medium: ${order.subject} (${order.medium})`,
-    `Service: ${order.service} | Qty: ${order.qty} | Speed: ${order.speed}`,
+    order.phone ? `WhatsApp: +91${order.phone}` : "",
+    `Board/Class: ${order.board}${order.classes ? " | Class " + order.classes : ""}`,
+    order.subject ? `Subject/Medium: ${order.subject} (${order.medium})` : `Medium: ${order.medium}`,
+    `Service: ${order.service} | Qty: ${order.qty > 0 ? order.qty : "Unsure/Custom"} | Speed: ${order.speed}`,
     order.complexity ? `Complexity: ${order.complexity}` : "",
-    `Template: ${order.template}`,
+    order.template && order.template !== "unsure" ? `Template: ${order.template}` : "",
     `Estimate: Rs ${order.estimateMin}${order.estimateMax > order.estimateMin ? " - Rs " + order.estimateMax : ""}`,
     order.notes ? `Notes: ${order.notes}` : ""
   ].filter(Boolean);
@@ -140,25 +140,29 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: "invalid_request" });
     }
 
+    const rawCode = String(body.code || "").trim().toUpperCase();
+    const clientCode = /^AS-[A-Z0-9]{4}$/.test(rawCode) ? rawCode : "";
     const coaching = String(body.coaching || "").trim().slice(0, 80);
     const director = String(body.director || "").trim().slice(0, 60);
-    const phone = String(body.phone || "").replace(/[^\d]/g, "");
+    const rawPhone = String(body.phone || "").replace(/[^\d]/g, "");
+    const phone = /^[6-9]\d{9}$/.test(rawPhone) ? rawPhone : "";
     const board = String(body.board || "Bihar Board").trim().slice(0, 40);
     const classes = String(body.classes || "").trim().slice(0, 40);
     const subject = String(body.subject || "").trim().slice(0, 60);
     const medium = String(body.medium || "hi").trim().slice(0, 20);
     const service = String(body.service || "notes").trim().slice(0, 20);
-    const qty = Number(body.qty);
+    const rawQty = Number(body.qty);
+    const qty = Number.isInteger(rawQty) && rawQty >= 0 ? rawQty : 0;
     const complexity = String(body.complexity || "").trim().slice(0, 20);
     const template = String(body.template || "unsure").trim().slice(0, 40);
-    const speed = String(body.speed || "standard").trim().slice(0, 20);
+    const speed = body.urgent === true || body.speed === "urgent" ? "urgent" : String(body.speed || "standard").trim().slice(0, 20);
     const materialMode = String(body.materialMode || "whatsapp").trim().slice(0, 20);
     const notes = String(body.notes || "").trim().slice(0, 500);
-    const consent = body.consent === true;
     const estimateMin = Number(body.estimateMin) || 0;
     const estimateMax = Number(body.estimateMax) || 0;
 
-    if (director.length < 2 || coaching.length < 2 || !/^[6-9]\d{9}$/.test(phone) || !consent || !Number.isInteger(qty) || qty <= 0) {
+    // Matches the 3-field WhatsApp-first form (coaching required; phone, director, and exact qty are optional)
+    if (coaching.length < 2) {
       return jsonResponse({ ok: false, error: "validation_failed" });
     }
 
@@ -166,10 +170,10 @@ function doPost(e) {
     lock.waitLock(10000);
     let code = "";
     try {
-      code = nextOrderCode();
+      code = clientCode || nextOrderCode();
       const sheet = getOrdersSheet();
       const now = new Date().toISOString();
-      const phoneLast4 = phone.slice(-4);
+      const phoneLast4 = phone ? phone.slice(-4) : "";
 
       sheet.appendRow([
         code,

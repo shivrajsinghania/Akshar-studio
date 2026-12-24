@@ -1,6 +1,6 @@
 import { getLiveSamples, trackEvent } from "./store.js";
 import { t, pickLang, getLang, onLangChange } from "./i18n.js";
-import { showToast, escapeHtml, sanitizeImageUrl } from "./utils.js";
+import { showToast, escapeHtml, sanitizeImageUrl, toMiniThumbUrl } from "./utils.js";
 
 function tagLabel(tag) {
   if (tag === "hi") return t("tagHi");
@@ -21,53 +21,36 @@ export function initGallery(onSelectTemplate) {
   if (!grid) return null;
 
   let items = getLiveSamples();
-  let imgObserver = null;
   let activeLightboxItem = null;
   let activeLightboxPage = 0;
   let lastTriggerEl = null;
+  let preloadTimer = null;
 
-  function setupLazyObserver() {
-    if (imgObserver) imgObserver.disconnect();
-    const lazyImgs = grid.querySelectorAll("img[data-src]");
-    if (!("IntersectionObserver" in window)) {
-      lazyImgs.forEach((img) => {
-        img.src = img.dataset.src;
-        img.removeAttribute("data-src");
-      });
-      return;
-    }
-    imgObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const img = entry.target;
-          if (img.dataset.src) {
-            img.src = img.dataset.src;
-            img.removeAttribute("data-src");
-          }
-          imgObserver.unobserve(img);
-        });
-      },
-      { rootMargin: "600px" }
-    );
-    lazyImgs.forEach((img) => imgObserver.observe(img));
-  }
+  function wireImageStates(container, selector) {
+    container.querySelectorAll(selector).forEach((img) => {
+      const markLoaded = () => img.classList.add("is-loaded");
+      if (img.complete && img.naturalWidth > 0) {
+        markLoaded();
+      } else {
+        img.addEventListener("load", markLoaded, { once: true });
+      }
 
-  function wireImageErrorFallbacks() {
-    grid.querySelectorAll("img.sample-thumb-img").forEach((img) => {
-      img.addEventListener("load", () => {
-        img.classList.add("is-loaded");
-      });
-      img.addEventListener("error", () => {
-        const mediaBtn = img.closest(".template-card__media");
-        if (!mediaBtn) return;
-        const fallbackTitle = mediaBtn.dataset.sampleTitle || t("sampleComingSoon");
-        mediaBtn.innerHTML = `
-          <div class="sample-error-fallback">
-            <span>${escapeHtml(fallbackTitle)}</span>
-          </div>
-        `;
-      });
+      if (selector === "img.sample-thumb-img") {
+        img.addEventListener(
+          "error",
+          () => {
+            const mediaBtn = img.closest(".template-card__media");
+            if (!mediaBtn) return;
+            const fallbackTitle = mediaBtn.dataset.sampleTitle || t("sampleComingSoon");
+            mediaBtn.innerHTML = `
+              <div class="sample-error-fallback">
+                <span>${escapeHtml(fallbackTitle)}</span>
+              </div>
+            `;
+          },
+          { once: true }
+        );
+      }
     });
   }
 
@@ -82,7 +65,7 @@ export function initGallery(onSelectTemplate) {
         const pageBadge = `<span class="template-card__page-badge">${escapeHtml(pageCountLabel(count))}</span>`;
 
         const mediaHtml = imgSrc
-          ? `${pageBadge}<img class="sample-thumb-img" data-src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title)}" width="300" height="400" decoding="async"><span class="template-card__zoom-pill">${escapeHtml(t("zoomHintChip"))}</span>`
+          ? `${pageBadge}<img class="sample-thumb-img img-smooth" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title)}" width="400" height="565" loading="lazy" decoding="async"><span class="template-card__zoom-pill">${escapeHtml(t("zoomHintChip"))}</span>`
           : `<div class="sample-error-fallback"><span>${escapeHtml(title)}</span></div>`;
 
         const tagsHtml = (item.tags || [])
@@ -113,21 +96,20 @@ export function initGallery(onSelectTemplate) {
       })
       .join("");
 
-    wireImageErrorFallbacks();
-    setupLazyObserver();
+    wireImageStates(grid, "img.sample-thumb-img");
   }
 
-  function preloadAdjacent(pages, idx) {
-    [idx - 1, idx + 1].forEach((n) => {
-      if (n >= 0 && n < pages.length) {
-        const safe = sanitizeImageUrl(pages[n]);
-        if (safe) {
-          const pre = new Image();
-          pre.decoding = "async";
-          pre.src = safe;
-        }
-      }
-    });
+  function preloadNext(pages, idx) {
+    clearTimeout(preloadTimer);
+    const nextIdx = idx + 1;
+    if (nextIdx >= pages.length) return;
+    const safe = sanitizeImageUrl(pages[nextIdx]);
+    if (!safe) return;
+    preloadTimer = setTimeout(() => {
+      const pre = new Image();
+      pre.decoding = "async";
+      pre.src = safe;
+    }, 180);
   }
 
   function renderLightboxPage() {
@@ -162,27 +144,29 @@ export function initGallery(onSelectTemplate) {
         </div>
         <div class="lb-thumbs" role="tablist" aria-label="Pages">
           ${pages
-            .map(
-              (src, idx) => `
+            .map((src, idx) => {
+              const miniSrc = toMiniThumbUrl(src) || src;
+              return `
             <button type="button" class="lb-thumb ${idx === activeLightboxPage ? "is-active" : ""}" data-lb-page="${idx}" aria-label="Page ${idx + 1}" aria-selected="${idx === activeLightboxPage}">
-              <img src="${escapeHtml(src)}" alt="" width="48" height="64" decoding="async">
+              <img src="${escapeHtml(miniSrc)}" alt="" width="48" height="68" loading="lazy" decoding="async">
             </button>
-          `
-            )
+          `;
+            })
             .join("")}
         </div>
       `
         : "";
 
     lightboxBody.innerHTML = `
-      <p class="field__hint" style="margin-top:0;margin-bottom:10px">${escapeHtml(t("lightboxZoomHint"))}</p>
+      <p class="field__hint lb-zoom-hint">${escapeHtml(t("lightboxZoomHint"))}</p>
       <div class="lb-stage" id="lb-swipe-stage">
-        <img class="lb-main-img" src="${escapeHtml(currentSrc)}" alt="${escapeHtml(title)} — ${activeLightboxPage + 1}" width="600" height="800" decoding="async">
+        <img class="lb-main-img img-smooth" src="${escapeHtml(currentSrc)}" alt="${escapeHtml(title)} — ${activeLightboxPage + 1}" width="1000" height="1414" decoding="async" fetchpriority="high">
       </div>
       ${navHtml}
     `;
 
-    preloadAdjacent(pages, activeLightboxPage);
+    wireImageStates(lightboxBody, "img.lb-main-img");
+    preloadNext(pages, activeLightboxPage);
   }
 
   function stepLightbox(delta) {
@@ -262,6 +246,7 @@ export function initGallery(onSelectTemplate) {
 
   // Return focus to triggering card button when dialog closes
   lightbox?.addEventListener("close", () => {
+    clearTimeout(preloadTimer);
     activeLightboxItem = null;
     if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
       lastTriggerEl.focus();

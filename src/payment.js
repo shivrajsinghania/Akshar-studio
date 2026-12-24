@@ -1,6 +1,6 @@
 import { getLiveBrand } from "./store.js";
 import { t } from "./i18n.js";
-import { formatINR, copyToClipboard, showToast } from "./utils.js";
+import { formatINR, copyToClipboard, showToast, escapeHtml, sanitizeImageUrl } from "./utils.js";
 
 export function buildUpiLink(amount, orderCode, config = getLiveBrand()) {
   const params = new URLSearchParams({
@@ -33,18 +33,20 @@ export function renderPaymentPanel(order, config = getLiveBrand()) {
 
   const amountVal = Number(order.amountDue) || 0;
   const upiHref = buildUpiLink(amountVal, order.code, config);
+  const safeQr = sanitizeImageUrl(config.upi?.qrImage || "");
+  const safeUpiId = escapeHtml(config.upi?.id || "");
 
   wrap.innerHTML = `
     <div>
-      <span class="field__hint">${t("previewAmountLabel")}</span>
-      <div class="calc-result__total" style="margin-bottom:0">${formatINR(amountVal)}</div>
+      <span class="field__hint">${escapeHtml(t("previewAmountLabel"))}</span>
+      <div class="calc-result__total" style="margin-bottom:0">${escapeHtml(formatINR(amountVal))}</div>
     </div>
-    <img class="payment-panel__qr" src="${config.upi.qrImage}" alt="UPI QR" loading="lazy">
+    ${safeQr ? `<img class="payment-panel__qr" src="${escapeHtml(safeQr)}" alt="UPI QR" loading="lazy">` : ""}
     <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%">
-      <a class="btn btn--primary btn--sm" href="${upiHref}">${t("payWithUpi")}</a>
-      <button type="button" class="btn btn--secondary btn--sm" data-copy-upi>${t("copyUpiId")}: ${config.upi.id}</button>
+      <a class="btn btn--primary btn--sm" href="${escapeHtml(upiHref)}">${escapeHtml(t("payWithUpi"))}</a>
+      <button type="button" class="btn btn--secondary btn--sm" data-copy-upi>${escapeHtml(t("copyUpiId"))}: ${safeUpiId}</button>
     </div>
-    <p class="field__hint" style="margin:0">${t("payAfterNote")}</p>
+    <p class="field__hint" style="margin:0">${escapeHtml(t("payAfterNote"))}</p>
   `;
 
   const copyBtn = wrap.querySelector("[data-copy-upi]");

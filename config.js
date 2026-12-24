@@ -221,18 +221,18 @@ export const SAMPLES = [
     },
     tags: ["bilingual"],
     pageCount: 6,
-    thumb: "/assets/samples/maths10-booklet/thumb.jpg",
+    thumb: "/assets/samples/maths10-booklet/thumb.webp",
     before: [
-      "/assets/samples/maths10-booklet/before-1.jpg",
-      "/assets/samples/maths10-booklet/before-2.jpg"
+      "/assets/samples/maths10-booklet/before-1.webp",
+      "/assets/samples/maths10-booklet/before-2.webp"
     ],
     pages: [
-      "/assets/samples/maths10-booklet/page-1.jpg",
-      "/assets/samples/maths10-booklet/page-2.jpg",
-      "/assets/samples/maths10-booklet/page-3.jpg",
-      "/assets/samples/maths10-booklet/page-4.jpg",
-      "/assets/samples/maths10-booklet/page-5.jpg",
-      "/assets/samples/maths10-booklet/page-6.jpg"
+      "/assets/samples/maths10-booklet/page-1.webp",
+      "/assets/samples/maths10-booklet/page-2.webp",
+      "/assets/samples/maths10-booklet/page-3.webp",
+      "/assets/samples/maths10-booklet/page-4.webp",
+      "/assets/samples/maths10-booklet/page-5.webp",
+      "/assets/samples/maths10-booklet/page-6.webp"
     ],
     description: {
       hi: "6-पृष्ठ प्रिंटेड बुकलेट — सूत्र संकलन, मानक कोण सारणी, ऊँचाई-दूरी आरेख, त्रिभुज-केन्द्रक ग्राफ एवं 12 अभ्यास प्रश्न।",
@@ -247,16 +247,16 @@ export const SAMPLES = [
     },
     tags: ["bilingual"],
     pageCount: 4,
-    thumb: "/assets/samples/maths12-calculus/thumb.jpg",
+    thumb: "/assets/samples/maths12-calculus/thumb.webp",
     before: [
-      "/assets/samples/maths12-calculus/before-1.jpg",
-      "/assets/samples/maths12-calculus/before-2.jpg"
+      "/assets/samples/maths12-calculus/before-1.webp",
+      "/assets/samples/maths12-calculus/before-2.webp"
     ],
     pages: [
-      "/assets/samples/maths12-calculus/page-1.jpg",
-      "/assets/samples/maths12-calculus/page-2.jpg",
-      "/assets/samples/maths12-calculus/page-3.jpg",
-      "/assets/samples/maths12-calculus/page-4.jpg"
+      "/assets/samples/maths12-calculus/page-1.webp",
+      "/assets/samples/maths12-calculus/page-2.webp",
+      "/assets/samples/maths12-calculus/page-3.webp",
+      "/assets/samples/maths12-calculus/page-4.webp"
     ],
     description: {
       hi: "4-पृष्ठ बोर्ड रिवीजन शीट — अवकलन-समाकलन सारणी, छायांकित क्षेत्रफल ग्राफ, 3×3 सारणिक, क्रेमर नियम एवं 20 MCQs।",
@@ -271,14 +271,14 @@ export const SAMPLES = [
     },
     tags: ["bilingual"],
     pageCount: 2,
-    thumb: "/assets/samples/maths10-graphs-dpp/thumb.jpg",
+    thumb: "/assets/samples/maths10-graphs-dpp/thumb.webp",
     before: [
-      "/assets/samples/maths10-graphs-dpp/before-1.jpg",
-      "/assets/samples/maths10-graphs-dpp/before-2.jpg"
+      "/assets/samples/maths10-graphs-dpp/before-1.webp",
+      "/assets/samples/maths10-graphs-dpp/before-2.webp"
     ],
     pages: [
-      "/assets/samples/maths10-graphs-dpp/page-1.jpg",
-      "/assets/samples/maths10-graphs-dpp/page-2.jpg"
+      "/assets/samples/maths10-graphs-dpp/page-1.webp",
+      "/assets/samples/maths10-graphs-dpp/page-2.webp"
     ],
     description: {
       hi: "2-पृष्ठ द्विभाषी DPP — परवलय ग्राफ (मूल, शीर्ष व अक्ष सहित), संख्या रेखा, 10 प्रश्न एवं चरणबद्ध हल।",
@@ -293,16 +293,16 @@ export const SAMPLES = [
     },
     tags: ["bilingual"],
     pageCount: 4,
-    thumb: "/assets/samples/science10-numericals/thumb.jpg",
+    thumb: "/assets/samples/science10-numericals/thumb.webp",
     before: [
-      "/assets/samples/science10-numericals/before-1.jpg",
-      "/assets/samples/science10-numericals/before-2.jpg"
+      "/assets/samples/science10-numericals/before-1.webp",
+      "/assets/samples/science10-numericals/before-2.webp"
     ],
     pages: [
-      "/assets/samples/science10-numericals/page-1.jpg",
-      "/assets/samples/science10-numericals/page-2.jpg",
-      "/assets/samples/science10-numericals/page-3.jpg",
-      "/assets/samples/science10-numericals/page-4.jpg"
+      "/assets/samples/science10-numericals/page-1.webp",
+      "/assets/samples/science10-numericals/page-2.webp",
+      "/assets/samples/science10-numericals/page-3.webp",
+      "/assets/samples/science10-numericals/page-4.webp"
     ],
     description: {
       hi: "4-पृष्ठ फिजिक्स पैक — सूत्र तालिका, श्रेणी/पार्श्व/मिश्रित परिपथ आरेख, अवतल दर्पण व उत्तल लेंस किरण आरेख एवं 12 प्रश्न।",
@@ -317,15 +317,15 @@ export const SAMPLES = [
     },
     tags: ["hi"],
     pageCount: 3,
-    thumb: "/assets/samples/hindi-test-board/thumb.jpg",
+    thumb: "/assets/samples/hindi-test-board/thumb.webp",
     before: [
-      "/assets/samples/hindi-test-board/before-1.jpg",
-      "/assets/samples/hindi-test-board/before-2.jpg"
+      "/assets/samples/hindi-test-board/before-1.webp",
+      "/assets/samples/hindi-test-board/before-2.webp"
     ],
     pages: [
-      "/assets/samples/hindi-test-board/page-1.jpg",
-      "/assets/samples/hindi-test-board/page-2.jpg",
-      "/assets/samples/hindi-test-board/page-3.jpg"
+      "/assets/samples/hindi-test-board/page-1.webp",
+      "/assets/samples/hindi-test-board/page-2.webp",
+      "/assets/samples/hindi-test-board/page-3.webp"
     ],
     description: {
       hi: "3-पृष्ठ पूर्ण बोर्ड प्रश्न-पत्र — वस्तुनिष्ठ, लघु/दीर्घ उत्तरीय, व्याकरण, अपठित गद्यांश एवं शिक्षक उत्तर कुंजी।",
@@ -340,16 +340,16 @@ export const SAMPLES = [
     },
     tags: ["hi"],
     pageCount: 4,
-    thumb: "/assets/samples/history10-notes/thumb.jpg",
+    thumb: "/assets/samples/history10-notes/thumb.webp",
     before: [
-      "/assets/samples/history10-notes/before-1.jpg",
-      "/assets/samples/history10-notes/before-2.jpg"
+      "/assets/samples/history10-notes/before-1.webp",
+      "/assets/samples/history10-notes/before-2.webp"
     ],
     pages: [
-      "/assets/samples/history10-notes/page-1.jpg",
-      "/assets/samples/history10-notes/page-2.jpg",
-      "/assets/samples/history10-notes/page-3.jpg",
-      "/assets/samples/history10-notes/page-4.jpg"
+      "/assets/samples/history10-notes/page-1.webp",
+      "/assets/samples/history10-notes/page-2.webp",
+      "/assets/samples/history10-notes/page-3.webp",
+      "/assets/samples/history10-notes/page-4.webp"
     ],
     description: {
       hi: "4-पृष्ठ रिवीजन नोट्स — एक-पृष्ठ सारांश, रंगीन 1857–1947 कालरेखा, आंदोलन तुलना सारणी एवं 30 वस्तुनिष्ठ प्रश्न।",
@@ -364,15 +364,15 @@ export const SAMPLES = [
     },
     tags: ["bilingual"],
     pageCount: 3,
-    thumb: "/assets/samples/chemistry10-equations/thumb.jpg",
+    thumb: "/assets/samples/chemistry10-equations/thumb.webp",
     before: [
-      "/assets/samples/chemistry10-equations/before-1.jpg",
-      "/assets/samples/chemistry10-equations/before-2.jpg"
+      "/assets/samples/chemistry10-equations/before-1.webp",
+      "/assets/samples/chemistry10-equations/before-2.webp"
     ],
     pages: [
-      "/assets/samples/chemistry10-equations/page-1.jpg",
-      "/assets/samples/chemistry10-equations/page-2.jpg",
-      "/assets/samples/chemistry10-equations/page-3.jpg"
+      "/assets/samples/chemistry10-equations/page-1.webp",
+      "/assets/samples/chemistry10-equations/page-2.webp",
+      "/assets/samples/chemistry10-equations/page-3.webp"
     ],
     description: {
       hi: "3-पृष्ठ केमिस्ट्री शीट — संतुलित समीकरण तालिका, रंगीन 0–14 pH स्केल, 8 मोल संख्यात्मक हल एवं 10 MCQs।",
@@ -387,16 +387,16 @@ export const SAMPLES = [
     },
     tags: ["bilingual"],
     pageCount: 4,
-    thumb: "/assets/samples/weekly-dpp-pack/thumb.jpg",
+    thumb: "/assets/samples/weekly-dpp-pack/thumb.webp",
     before: [
-      "/assets/samples/weekly-dpp-pack/before-1.jpg",
-      "/assets/samples/weekly-dpp-pack/before-2.jpg"
+      "/assets/samples/weekly-dpp-pack/before-1.webp",
+      "/assets/samples/weekly-dpp-pack/before-2.webp"
     ],
     pages: [
-      "/assets/samples/weekly-dpp-pack/page-1.jpg",
-      "/assets/samples/weekly-dpp-pack/page-2.jpg",
-      "/assets/samples/weekly-dpp-pack/page-3.jpg",
-      "/assets/samples/weekly-dpp-pack/page-4.jpg"
+      "/assets/samples/weekly-dpp-pack/page-1.webp",
+      "/assets/samples/weekly-dpp-pack/page-2.webp",
+      "/assets/samples/weekly-dpp-pack/page-3.webp",
+      "/assets/samples/weekly-dpp-pack/page-4.webp"
     ],
     description: {
       hi: "4-पृष्ठ मंथली पार्टनर सैंपल — एकसमान कोचिंग ब्रांडिंग के साथ 4 विषयों की दैनिक अभ्यास शीट्स व उत्तर कुंजी।",
@@ -644,7 +644,7 @@ export const STRINGS = {
 
     statusSub: "अपना ऑर्डर कोड और WhatsApp नंबर के आख़िरी 4 अंक डालें।",
     statusCodeLabel: "ऑर्डर कोड",
-    statusCodePh: "जैसे: ORD-1001",
+    statusCodePh: "जैसे: AS-4F9K",
     statusPhone4Label: "फोन के आख़िरी 4 अंक",
     statusPhone4Ph: "जैसे: 4321",
     statusCheckBtn: "देखें",
@@ -672,7 +672,7 @@ export const STRINGS = {
 
     howTitle: "4 आसान चरणों में काम",
     step1Title: "विवरण भेजें",
-    step1Desc: "सेवा चुनें, नाम-नंबर भरें और WhatsApp पर सामग्री या टॉपिक भेजें।",
+    step1Desc: "सेवा चुनें, कोचिंग का नाम लिखें और WhatsApp पर सामग्री या टॉपिक भेजें।",
     step2Title: "हम तैयार करेंगे",
     step2Desc: "तैयार करने के बाद हम हर पेज हाथ से जाँचते हैं।",
     step3Title: "प्रीव्यू देखिए",
@@ -856,7 +856,7 @@ export const STRINGS = {
 
     statusSub: "Enter your Order Code and the last 4 digits of your WhatsApp number.",
     statusCodeLabel: "Order Code",
-    statusCodePh: "e.g. ORD-1001",
+    statusCodePh: "e.g. AS-4F9K",
     statusPhone4Label: "Last 4 digits of phone",
     statusPhone4Ph: "e.g. 4321",
     statusCheckBtn: "Check",
@@ -884,7 +884,7 @@ export const STRINGS = {
 
     howTitle: "How It Works in 4 Simple Steps",
     step1Title: "Share details",
-    step1Desc: "Pick a service, enter name & number, and send your material or topic on WhatsApp.",
+    step1Desc: "Pick a service, enter your coaching name, and send your material or topic on WhatsApp.",
     step2Title: "We craft it",
     step2Desc: "Prepared cleanly and checked page by page by hand.",
     step3Title: "Check preview",

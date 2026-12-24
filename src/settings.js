@@ -33,22 +33,32 @@ function writeStorage(key, value, session = false) {
  * Normalises a sample object to the multi-page schema while staying
  * backward compatible with legacy { before: string, after: string }.
  */
+function upgradeLocalSamplePath(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  // Automatically map legacy local sample .jpg URLs (e.g. from older DB records) to fast .webp
+  if (/^\/assets\/samples\/[a-z0-9-]+\/(thumb|before-\d+|page-\d+)\.jpg$/i.test(s)) {
+    return s.replace(/\.jpg$/i, ".webp");
+  }
+  return s;
+}
+
 export function normalizeSample(s) {
   if (!s || typeof s !== "object") return null;
 
   const pages = Array.isArray(s.pages)
-    ? s.pages.map((p) => String(p || "").trim()).filter(Boolean)
+    ? s.pages.map(upgradeLocalSamplePath).filter(Boolean)
     : typeof s.after === "string" && s.after.trim()
-      ? [s.after.trim()]
+      ? [upgradeLocalSamplePath(s.after)]
       : [];
 
   const before = Array.isArray(s.before)
-    ? s.before.map((p) => String(p || "").trim()).filter(Boolean)
+    ? s.before.map(upgradeLocalSamplePath).filter(Boolean)
     : typeof s.before === "string" && s.before.trim()
-      ? [s.before.trim()]
+      ? [upgradeLocalSamplePath(s.before)]
       : [];
 
-  const thumb = String(s.thumb || "").trim() || pages[0] || "";
+  const thumb = upgradeLocalSamplePath(s.thumb) || pages[0] || "";
   const pageCount = Number.isInteger(s.pageCount) && s.pageCount > 0 ? s.pageCount : pages.length;
 
   return {

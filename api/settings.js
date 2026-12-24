@@ -1,7 +1,7 @@
 import { ensureSchema, getSql, isDbConfigured } from "./_lib/db.js";
 import { json, requireMethod } from "./_lib/http.js";
 
-const PUBLIC_CACHE = "public, s-maxage=60, stale-while-revalidate=300";
+const PUBLIC_CACHE = "public, s-maxage=300, stale-while-revalidate=600";
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, "GET")) return;

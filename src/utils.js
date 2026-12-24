@@ -122,6 +122,15 @@ export function sanitizeImageUrl(raw) {
   return "";
 }
 
+export function toMiniThumbUrl(raw) {
+  const s = sanitizeImageUrl(raw);
+  if (!s) return "";
+  if (/^\/assets\/samples\/[a-z0-9-]+\/page-\d+\.webp$/i.test(s)) {
+    return s.replace(/\.webp$/i, "-mini.webp");
+  }
+  return s;
+}
+
 export function sanitizeCsvCell(value) {
   const str = String(value ?? "");
   const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
