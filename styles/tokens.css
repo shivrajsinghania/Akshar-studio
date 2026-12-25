@@ -12,6 +12,7 @@
   --leaf-dark: #225330;
   --rule: #D8CFB8;
   --white: #FFFFFF;
+  --on-accent: #FFFFFF;
 
   /* Typography */
   --font-sans: "Noto Sans Devanagari", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -61,14 +62,15 @@ html[data-theme="dark"] {
   --paper-2: #162133;
   --ink: #F3EFE6;
   --ink-soft: #B4BCCE;
-  --stamp: #E05347;
-  --stamp-dark: #C23E33;
+  --stamp: #D9483B;
+  --stamp-dark: #B5362B;
   --highlight: #F4C430;
   --highlight-soft: rgba(244, 196, 48, 0.18);
-  --leaf: #4DA366;
-  --leaf-dark: #3C8451;
+  --leaf: #388E52;
+  --leaf-dark: #2B7040;
   --rule: #2A3A54;
   --white: #182438;
+  --on-accent: #FFFFFF;
   --shadow-paper: 0 2px 10px rgba(0, 0, 0, 0.28), 0 12px 28px rgba(0, 0, 0, 0.22);
   --shadow-lift: 0 10px 24px rgba(0, 0, 0, 0.36), 0 2px 0 var(--rule);
 }

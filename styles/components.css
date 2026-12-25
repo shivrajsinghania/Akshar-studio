@@ -3,7 +3,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: #FBF7EE;
+  background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -181,13 +181,13 @@ html[data-theme="dark"] .calc-min-notice__btn {
 
 .btn--primary {
   background: var(--stamp);
-  color: var(--white);
+  color: var(--on-accent);
   border-bottom: 2px solid var(--stamp-dark);
 }
 
 .btn--primary:hover:not(:disabled) {
   background: var(--stamp-dark);
-  color: var(--white);
+  color: var(--on-accent);
 }
 
 .btn--secondary {
@@ -203,13 +203,13 @@ html[data-theme="dark"] .calc-min-notice__btn {
 
 .btn--whatsapp {
   background: var(--leaf);
-  color: var(--white);
+  color: var(--on-accent);
   border-bottom: 2px solid var(--leaf-dark);
 }
 
 .btn--whatsapp:hover:not(:disabled) {
   background: var(--leaf-dark);
-  color: var(--white);
+  color: var(--on-accent);
 }
 
 .btn--sm {
@@ -233,7 +233,7 @@ html[data-theme="dark"] .calc-min-notice__btn {
   display: inline-block;
   border: 2px dashed var(--stamp);
   color: var(--stamp);
-  background: rgba(251, 247, 238, 0.9);
+  background: var(--paper);
   border-radius: var(--radius-sm);
   padding: 4px 10px;
   font-size: 0.8125rem;
@@ -342,7 +342,7 @@ html[data-theme="dark"] .calc-min-notice__btn {
 
 .hero-sheet--before {
   transform: rotate(-2deg);
-  background: #EDE5D2;
+  background: var(--paper-2);
   border-style: dashed;
 }
 
@@ -540,8 +540,8 @@ html[data-theme="dark"] .calc-min-notice__btn {
   height: 44px;
   border-radius: 50%;
   background: var(--stamp);
-  color: var(--white);
-  border: 2px solid var(--white);
+  color: var(--on-accent);
+  border: 2px solid var(--on-accent);
   display: grid;
   place-items: center;
   pointer-events: none;

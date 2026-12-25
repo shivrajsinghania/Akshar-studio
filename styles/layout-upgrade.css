@@ -809,7 +809,7 @@ section.hero {
 .wb-tab.is-active,
 .wb-tab[aria-selected="true"] {
   background: var(--ink);
-  color: #fff;
+  color: var(--white);
 }
 
 .wb-panel {
@@ -1842,4 +1842,256 @@ footer.wp-ink .footer__link-btn {
   dialog.modal[open] {
     animation: none !important;
   }
+}
+
+/* =========================================================
+   Dark Mode Overrides for Printed Wallpaper & Hardcoded Surfaces
+   ========================================================= */
+html[data-theme="dark"] body {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .topbar {
+  background: var(--paper);
+  border-bottom-color: var(--rule);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+/* Printed Wallpaper Sections — Dark Editions */
+html[data-theme="dark"] section.wp-notebook {
+  background-color: #101927;
+  background-image:
+    linear-gradient(90deg, transparent 0 46px, rgba(224, 83, 71, 0.35) 46px 48px, transparent 48px),
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(96, 165, 250, 0.14) 31px 32px),
+    radial-gradient(circle at 10% 6%, rgba(251, 191, 36, 0.10), transparent 42%),
+    radial-gradient(circle at 92% 92%, rgba(244, 63, 94, 0.08), transparent 46%);
+}
+
+@media (max-width: 480px) {
+  html[data-theme="dark"] section.wp-notebook {
+    background-image:
+      linear-gradient(90deg, transparent 0 18px, rgba(224, 83, 71, 0.35) 18px 20px, transparent 20px),
+      repeating-linear-gradient(to bottom, transparent 0 31px, rgba(96, 165, 250, 0.14) 31px 32px),
+      radial-gradient(circle at 10% 6%, rgba(251, 191, 36, 0.10), transparent 42%);
+  }
+}
+
+html[data-theme="dark"] section.wp-graph {
+  background-color: #0d1f1a;
+  background-image:
+    linear-gradient(rgba(52, 211, 153, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 211, 153, 0.16) 1px, transparent 1px),
+    linear-gradient(rgba(52, 211, 153, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 211, 153, 0.07) 1px, transparent 1px);
+}
+
+html[data-theme="dark"] section.wp-blueprint {
+  background-color: #0e1b30;
+  background-image:
+    radial-gradient(rgba(96, 165, 250, 0.25) 1.6px, transparent 1.9px),
+    linear-gradient(rgba(96, 165, 250, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 165, 250, 0.08) 1px, transparent 1px);
+}
+
+html[data-theme="dark"] section.wp-omr {
+  background-color: #16142b;
+  background-image:
+    radial-gradient(circle, transparent 0 6px, rgba(129, 140, 248, 0.22) 6px 7.5px, transparent 8px);
+}
+
+html[data-theme="dark"] section.wp-stripes {
+  background-color: #1f1419;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(244, 114, 182, 0.09) 0 2px, transparent 2px 16px),
+    radial-gradient(circle at 85% 8%, rgba(251, 146, 60, 0.12), transparent 40%);
+}
+
+html[data-theme="dark"] section.wp-legalpad {
+  background-color: #1c1a11;
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 35px, rgba(245, 158, 11, 0.16) 35px 36px),
+    linear-gradient(90deg, transparent 0 40px, rgba(224, 83, 71, 0.30) 40px 42px, transparent 42px);
+}
+
+html[data-theme="dark"] footer.wp-ink {
+  background-color: #0b1220;
+  border-top: 1px solid var(--rule);
+}
+
+/* Elevated Cards & Surfaces */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .service-card,
+html[data-theme="dark"] .template-card,
+html[data-theme="dark"] .wb-shell,
+html[data-theme="dark"] .faq-item,
+html[data-theme="dark"] .step,
+html[data-theme="dark"] .trust__item,
+html[data-theme="dark"] .calc-result,
+html[data-theme="dark"] .services-more-strip,
+html[data-theme="dark"] .owner-trust-card,
+html[data-theme="dark"] .section-head-card,
+html[data-theme="dark"] .gallery-heading,
+html[data-theme="dark"] .sample-demo-caption,
+html[data-theme="dark"] .hero__visual,
+html[data-theme="dark"] .ba-pager__counter,
+html[data-theme="dark"] .service-chip,
+html[data-theme="dark"] .urgent-toggle-row,
+html[data-theme="dark"] .kpi-card,
+html[data-theme="dark"] .admin-table-wrap,
+html[data-theme="dark"] .admin-env-pill {
+  background: var(--white);
+  border-color: var(--rule);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] .hero__copy {
+  background: rgba(24, 36, 56, 0.94);
+  border-color: var(--rule);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] .mark-highlight {
+  background-image: linear-gradient(transparent 56%, rgba(244, 196, 48, 0.34) 56%, rgba(244, 196, 48, 0.34) 96%, transparent 96%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .service-card:hover,
+  html[data-theme="dark"] .template-card:hover {
+    border-color: #4b6287;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* Badges & Chips */
+html[data-theme="dark"] .service-card--blue .service-card__badge {
+  background: #142642;
+  color: #93c5fd;
+  border-color: #2563eb;
+}
+
+html[data-theme="dark"] .service-card--red .service-card__badge {
+  background: #31171a;
+  color: #fca5a5;
+  border-color: #b91c1c;
+}
+
+html[data-theme="dark"] .service-card--green .service-card__badge {
+  background: #112a1d;
+  color: #86efac;
+  border-color: #16a34a;
+}
+
+html[data-theme="dark"] .service-card--amber .service-card__badge {
+  background: #2f230e;
+  color: #fcd34d;
+  border-color: #d97706;
+}
+
+html[data-theme="dark"] .more-chip {
+  background: #112a1f;
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+}
+
+html[data-theme="dark"] .more-chip:hover {
+  background: #183d2c;
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+
+/* Before/After Slider & Sample Gallery */
+html[data-theme="dark"] .ba-stage {
+  background: var(--paper-2);
+  border-color: var(--rule);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .ba-layer img {
+  background: var(--paper-2);
+}
+
+html[data-theme="dark"] .ba-label {
+  background: rgba(15, 23, 36, 0.92);
+}
+
+html[data-theme="dark"] .template-card--spacious .template-card__media {
+  background: var(--paper-2);
+  border-color: var(--rule);
+}
+
+html[data-theme="dark"] .sample-thumb-img {
+  background: linear-gradient(135deg, #1b283d 25%, #24344e 50%, #1b283d 75%);
+}
+
+html[data-theme="dark"] .sample-thumb-img.is-loaded {
+  background: var(--paper-2);
+}
+
+html[data-theme="dark"] .sample-error-fallback {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+/* Workbench, Order Form & Stepper */
+html[data-theme="dark"] .order-stepper__item.is-active {
+  background: #2c1619;
+  border-color: var(--stamp);
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .order-stepper__item.is-done {
+  background: #10261b;
+  border-color: var(--leaf);
+  color: #86efac;
+}
+
+html[data-theme="dark"] .service-chip:has(input:checked) {
+  border-color: var(--highlight);
+  background: var(--paper-2);
+}
+
+html[data-theme="dark"] .order-fallback-card {
+  background: #10261b;
+  border-color: var(--leaf);
+}
+
+/* Lightbox & Modal */
+html[data-theme="dark"] .modal {
+  border-color: var(--rule);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .lb-stage {
+  background: var(--paper);
+  border-color: var(--rule);
+}
+
+html[data-theme="dark"] .lb-main-img,
+html[data-theme="dark"] .lb-thumb {
+  background: var(--paper-2);
+}
+
+/* Admin Surfaces */
+html[data-theme="dark"] .admin-banner--local {
+  background: #2f1517;
+  border-color: #dc2626;
+  color: #fecaca;
+}
+
+html[data-theme="dark"] .admin-banner--live,
+html[data-theme="dark"] .admin-list-row.is-active-item {
+  background: #10261b;
+  border-color: #22c55e;
+  color: #bbf7d0;
+}
+
+html[data-theme="dark"] .badge-ok {
+  background: #112a1d;
+  color: #86efac;
+}
+
+html[data-theme="dark"] .badge-missing {
+  background: #31171a;
+  color: #fca5a5;
 }
